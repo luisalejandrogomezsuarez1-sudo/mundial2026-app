@@ -18,8 +18,8 @@ const WC_SEASON = 2026;
 
 // ── Firebase Admin ──────────────────────────────────────
 let db = null;
+const admin = require('firebase-admin'); // a nivel de módulo: lo usa también enviarPush (admin.messaging())
 try{
-  const admin = require('firebase-admin');
   const key   = JSON.parse(process.env.FIREBASE_ADMIN_KEY || '{}');
   if(key.project_id){
     admin.initializeApp({ credential: admin.credential.cert(key) });
@@ -1527,6 +1527,102 @@ app.get('/manifest.json', (req,res)=>res.sendFile(path.join(__dirname,'dist','ma
 app.get('/icon-512.png',  (req,res)=>res.sendFile(path.join(__dirname,'dist','icon-512.png')));
 app.get('/icon-192.png',  (req,res)=>res.sendFile(path.join(__dirname,'dist','icon-192.png')));
 app.get('/.well-known/assetlinks.json', (req,res)=>res.sendFile(path.join(__dirname,'dist','.well-known','assetlinks.json')));
+// ── Push: avisos de inicio de partido (tema FCM 'partidos') ──
+// El aviso es el mismo para todos, así que no se guarda quién es quién:
+// el token del celular se suscribe o se da de baja del tema y FCM reparte.
+// Solo quien tiene el token (su propio celular) puede suscribirlo o darlo de baja.
+const TEMA_PARTIDOS = 'partidos';
+function tokenPushValido(t){
+  return typeof t==='string' && t.trim().length>=20 && t.trim().length<=4096;
+}
+async function cambiarTemaPush(req, res, alta){
+  if(!db) return res.status(503).json({ error:'Firebase no disponible' });
+  const token = req.body && req.body.token;
+  if(!tokenPushValido(token)) return res.status(400).json({ error:'Token inválido' });
+  try{
+    const fn = alta ? 'subscribeToTopic' : 'unsubscribeFromTopic';
+    const r = await admin.messaging()[fn]([token.trim()], TEMA_PARTIDOS);
+    if(r.failureCount > 0){
+      const err = r.errors && r.errors[0] && r.errors[0].error;
+      console.warn('[push] '+fn+' falló:', err && (err.code || err.message));
+      return res.status(400).json({ error:'No se pudo actualizar la suscripción' });
+    }
+    res.json({ ok:true });
+  }catch(e){
+    console.warn('[push] '+(alta?'suscribir':'baja')+' error:', e.message);
+    res.status(500).json({ error:'Error de push' });
+  }
+}
+app.post('/api/push/suscribir', (req,res)=>cambiarTemaPush(req,res,true));
+app.post('/api/push/baja',      (req,res)=>cambiarTemaPush(req,res,false));
+
+// ── Vigilante: aviso al tema 'partidos' cuando empieza un partido de Liga MX ──
+// Horarios: src/data/ligamx.json (la misma lista que usa la app). Las horas están en
+// hora del centro de México; México no tiene horario de verano desde 2022 → UTC-6 fijo.
+// Railway corre en UTC, por eso la fecha se arma con -06:00 explícito.
+const LIGAMX_PARTIDOS = require('./src/data/ligamx.json');
+const URL_APP = 'https://mundial2026-app-production.up.railway.app/';
+const AVISO_VENTANA_MS = 10 * 60 * 1000; // avisa si empezó hace menos de 10 min (cubre reinicios del server)
+function inicioPartidoMs(m){
+  const t = Date.parse(m.isoDate + 'T' + m.time + ':00-06:00');
+  return isNaN(t) ? null : t;
+}
+function esPlaceholder(m){
+  const txt = (m.home + ' ' + m.away).toLowerCase();
+  return txt.includes('sembrado') || txt.includes('por definir');
+}
+async function enviarAvisoPartido(m){
+  return admin.messaging().send({
+    topic: TEMA_PARTIDOS,
+    notification: {
+      title: '⚽ ¡Empezó el partido!',
+      body: m.home + ' vs ' + m.away + ' ya está en juego. Sigue el marcador en Pronósticos Futbol.'
+    },
+    data: { matchId: String(m.id) },
+    webpush: {
+      notification: { icon: '/icon-192.png', badge: '/icon-192.png', tag: 'partido-' + m.id },
+      fcmOptions: { link: URL_APP }
+    }
+  });
+}
+async function revisarInicioPartidos(){
+  if(!db) return;
+  const ahora = Date.now();
+  for(const m of LIGAMX_PARTIDOS){
+    const ini = inicioPartidoMs(m);
+    if(ini === null || ahora < ini || ahora - ini > AVISO_VENTANA_MS) continue;
+    if(esPlaceholder(m)){ console.log('[avisos] ' + m.id + ' sigue con equipos por definir; no aviso'); continue; }
+    // Primero se marca (create falla si ya existe): así nunca se avisa dos veces,
+    // aunque el server se reinicie o haya dos instancias.
+    try{
+      await db.collection('push_avisos').doc('ligamx_' + m.id).create({ ts: ahora, home: m.home, away: m.away });
+    }catch(e){
+      if(e.code === 6 || /already exists/i.test(e.message)) continue; // ya avisado
+      console.warn('[avisos] no se pudo marcar ' + m.id + ':', e.message);
+      continue;
+    }
+    try{
+      const id = await enviarAvisoPartido(m);
+      console.log('[avisos] ✅ ' + m.id + ' ' + m.home + ' vs ' + m.away + ' →', id);
+    }catch(e){
+      console.warn('[avisos] falló el envío de ' + m.id + ':', e.message);
+    }
+  }
+}
+function iniciarAvisosPartidos(){
+  if(process.env.AVISOS_PARTIDO_APAGADO === '1'){ console.log('[avisos] APAGADO (AVISOS_PARTIDO_APAGADO=1)'); return; }
+  setInterval(()=>{ revisarInicioPartidos().catch(e=>console.warn('[avisos]', e.message)); }, 60 * 1000);
+  console.log('[avisos] vigilante de inicio de partidos activo (' + LIGAMX_PARTIDOS.length + ' partidos)');
+}
+// Prueba manual (solo admin): manda un aviso al tema con el partido indicado (o uno genérico).
+app.post('/api/admin/push-prueba', async (req,res)=>{
+  if(!ADMIN_KEY || req.body.key !== ADMIN_KEY) return res.status(403).json({ error:'Forbidden' });
+  if(!db) return res.status(503).json({ error:'Firebase no disponible' });
+  const m = LIGAMX_PARTIDOS.find(p => p.id === Number(req.body.matchId)) || { id:0, home:'Prueba', away:'Aviso' };
+  try{ const id = await enviarAvisoPartido(m); res.json({ ok:true, id }); }
+  catch(e){ res.status(500).json({ error:e.message }); }
+});
+
 // Serve React app
 
 app.use(express.static(path.join(__dirname,'dist')));
@@ -1538,4 +1634,5 @@ app.get('*', (req,res)=>{
 app.listen(PORT, ()=>{
   console.log(`🚀 Mundial 2026 server en puerto ${PORT}`);
   startPolling();
+  iniciarAvisosPartidos();
 });
