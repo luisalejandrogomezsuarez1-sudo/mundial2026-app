@@ -4228,6 +4228,23 @@ function AdminResultados({onClose}){
   // Construye results { betId: seleccionGanadora } desde los marcadores.
   const [ranking,setRanking]=useState(null);
   const [rankingLiga,setRankingLiga]=useState(null);
+  const [rankingLigaErr,setRankingLigaErr]=useState('');
+  // Al abrir el panel: cargar el ranking actual en modo simulación (dryRun: no escribe nada).
+  // Así se ve sin presionar "Guardar puntos", y si falla el error sale junto al ranking.
+  useEffect(()=>{
+    if(!adminKey) return;
+    let vivo=true;
+    fetch('/api/admin/puntos-liga',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({key:adminKey,torneoId:'ligamxAp2026',dryRun:true})})
+      .then(r=>r.json().then(d=>({ok:r.ok,d})))
+      .then(({ok,d})=>{
+        if(!vivo) return;
+        if(ok&&d&&d.ok){ setRankingLiga(d.ranking||[]); setRankingLigaErr(''); }
+        else setRankingLigaErr((d&&d.error)||'Error');
+      })
+      .catch(e=>{ if(vivo) setRankingLigaErr(e.message); });
+    return()=>{ vivo=false; };
+  },[adminKey]);
   const calcPuntosLiga=async()=>{
     const d=await post('/api/admin/puntos-liga',{torneoId:'ligamxAp2026'});
     if(d?.ok){
@@ -4601,6 +4618,7 @@ function AdminResultados({onClose}){
                 {busy?'Procesando…':'🏆 Guardar puntos'}
               </button>
             </div>
+            {rankingLigaErr&&<div style={{marginTop:12,fontSize:11,color:'#FF6B6B'}}>❌ Ranking: {rankingLigaErr}</div>}
             {rankingLiga&&rankingLiga.length>0&&(
               <div style={{marginTop:12,background:'var(--surf)',border:'1px solid var(--br)',borderRadius:10,overflow:'hidden'}}>
                 <div style={{padding:'8px 12px',fontSize:11,fontWeight:700,color:'var(--muted)',
