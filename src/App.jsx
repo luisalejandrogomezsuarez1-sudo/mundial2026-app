@@ -8202,8 +8202,7 @@ export default function App(){
     }catch(e){}
     // Apply user language preference
     if(u.lang && TRANSLATIONS[u.lang]) setLang(u.lang);
-    // Pedir permiso de notificaciones al login
-    setTimeout(requestPush, 2000);
+    // El permiso de notificaciones ya no se pide al entrar: se pide desde el interruptor de Perfil.
     // Generar sessionId único para este dispositivo
     const sessionId = 'sess_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
     localStorage.setItem('wc2026_session_'+u.id, sessionId);
