@@ -3130,7 +3130,7 @@ function HomeScreen({onMatch,onGoToCal,onEquipo,onMisResultados,torneo}){
 }
 
 // ── Calendar Screen ──────────────────────────────
-function CalScreen({torneo}){
+function CalScreen({torneo,fechaInicial}){
   const t=useLang();
   const [fil,setFil]=useState('todos');
   const tabsRef=useRef(null);
@@ -3208,6 +3208,8 @@ function CalScreen({torneo}){
     if(didInitDay.current) return;
     if(allDates.length===0) return;
     didInitDay.current=true;
+    // Si se llegó desde un aviso push, abrir en la fecha de ese partido
+    if(fechaInicial && allDates.includes(fechaInicial)){ setFil(fechaInicial); return; }
     if(allDates.includes(todayISO)) setFil(todayISO);
     else { const prox=allDates.find(d=>d>=todayISO); if(prox) setFil(prox); }
   },[allDates.length,todayISO]);
@@ -8242,6 +8244,30 @@ export default function App(){
       }catch(e){}
     }catch(e){console.warn('login check error:',e);}
   };
+  // ── Aviso push tocado: /?partido=<id> → Liga MX → Partidos en la fecha de ese partido ──
+  // Se mantiene activo 15 s tras abrir: si login() o el splash regresan al selector,
+  // vuelve a llevar a Partidos. Pasado ese tiempo, "Cambio" funciona normal.
+  const partidoAvisoRef=useRef((()=>{
+    try{
+      const p=Number(new URLSearchParams(window.location.search).get('partido'));
+      return p ? { id:p, hasta:Date.now()+15000 } : null;
+    }catch(_){ return null; }
+  })());
+  const [calFechaAviso,setCalFechaAviso]=useState(null);
+  useEffect(()=>{
+    const av=partidoAvisoRef.current;
+    if(!av) return;
+    if(Date.now()>av.hasta){ partidoAvisoRef.current=null; return; }
+    if(!user||screen!=='selector') return;
+    try{ window.history.replaceState({},'','/'); }catch(_){}
+    const m=LIGAMX_MATCHES.find(p=>p.id===av.id);
+    if(!m){ partidoAvisoRef.current=null; return; }
+    setCalFechaAviso(m.isoDate);
+    setTorneoActivo('ligamxAp2026');
+    setTab('cal');
+    setScreen('app');
+  },[screen,user]);
+
   // Restaurar sesión guardada al cargar la app (evita pantalla de login en recarga)
   useEffect(()=>{
     try{
@@ -8744,7 +8770,7 @@ export default function App(){
             </div>
           )}
           {tab==='home'       &&<HomeScreen onMatch={setMatch} onGoToCal={()=>setTab('cal')} onEquipo={setEquipoDetalle} onMisResultados={()=>setMisResultados(true)} torneo={TORNEOS[torneoActivo]}/>}
-          {tab==='cal'        &&<CalScreen torneo={TORNEOS[torneoActivo]}/>}
+          {tab==='cal'        &&<CalScreen torneo={TORNEOS[torneoActivo]} fechaInicial={calFechaAviso}/>}
           {tab==='tabla'      &&<TablaScreen torneo={TORNEOS[torneoActivo]}/>}
           {tab==='goles'      &&<GolesScreen torneo={TORNEOS[torneoActivo]}/>}
           {tab==='pronostico' &&<BetsScreen torneo={TORNEOS[torneoActivo]} bets={userBets} placeBet={placeBet}

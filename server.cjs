@@ -1581,7 +1581,7 @@ async function enviarAvisoPartido(m){
     data: { matchId: String(m.id) },
     webpush: {
       notification: { icon: '/icon-192.png', badge: '/icon-192.png', tag: 'partido-' + m.id },
-      fcmOptions: { link: URL_APP }
+      fcmOptions: { link: URL_APP + '?partido=' + m.id }  // la app abre Liga MX → Partidos en ese partido
     }
   });
 }
