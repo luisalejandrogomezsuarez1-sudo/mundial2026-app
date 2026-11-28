@@ -192,6 +192,17 @@ const TRANSLATIONS={
     birthdate:'Fecha de nacimiento',nationality:'Nacionalidad',gender:'Género',
     have_account:'¿Ya tienes cuenta?',no_account:'¿No tienes cuenta?',
     language:'Idioma',
+    avisos_titulo:"AVISOS DE PARTIDOS",
+    avisos_desc:"Te avisamos cuando empiece cada partido.",
+    avisos_on:"Activados en este teléfono",
+    avisos_off:"Desactivados",
+    avisos_wait:"Un momento…",
+    avisos_err_nosoport:"Este dispositivo no admite avisos.",
+    avisos_err_denegado:"Las notificaciones están bloqueadas. Actívalas en los ajustes del teléfono para Pronósticos Futbol y vuelve a intentarlo.",
+    avisos_err_sinresp:"No se dio el permiso. Vuelve a intentarlo.",
+    avisos_err_token:"No se pudo registrar el dispositivo. Intenta de nuevo.",
+    avisos_err_server:"No se pudo conectar con el servidor. Intenta de nuevo.",
+    avisos_err_error:"Ocurrió un error. Intenta de nuevo.",
     login_subtitle:'Inicia sesión para vivir el torneo',
     register_subtitle:'Crea tu cuenta · Es gratis',
     select_gender:'Selecciona tu género',
@@ -280,6 +291,17 @@ const TRANSLATIONS={
     birthdate:'Date of birth',nationality:'Nationality',gender:'Gender',
     have_account:'Already have an account?',no_account:"Don't have an account?",
     language:'Language',
+    avisos_titulo:"MATCH ALERTS",
+    avisos_desc:"We let you know when each match starts.",
+    avisos_on:"On for this phone",
+    avisos_off:"Off",
+    avisos_wait:"One moment…",
+    avisos_err_nosoport:"This device does not support alerts.",
+    avisos_err_denegado:"Notifications are blocked. Turn them on in your phone settings for Pronósticos Futbol and try again.",
+    avisos_err_sinresp:"Permission was not granted. Please try again.",
+    avisos_err_token:"Could not register this device. Try again.",
+    avisos_err_server:"Could not reach the server. Try again.",
+    avisos_err_error:"Something went wrong. Try again.",
     login_subtitle:'Sign in to experience the tournament',
     register_subtitle:'Create your account · It\'s free',
     select_gender:'Select gender',
@@ -359,6 +381,17 @@ const TRANSLATIONS={
     birthdate:'Data de nascimento',nationality:'Nacionalidade',gender:'Gênero',
     have_account:'Já tem conta?',no_account:'Não tem conta?',
     language:'Idioma',
+    avisos_titulo:"AVISOS DE PARTIDAS",
+    avisos_desc:"Avisamos quando cada partida começar.",
+    avisos_on:"Ativados neste celular",
+    avisos_off:"Desativados",
+    avisos_wait:"Um momento…",
+    avisos_err_nosoport:"Este dispositivo não suporta avisos.",
+    avisos_err_denegado:"As notificações estão bloqueadas. Ative-as nas configurações do celular para o Pronósticos Futbol e tente novamente.",
+    avisos_err_sinresp:"A permissão não foi concedida. Tente novamente.",
+    avisos_err_token:"Não foi possível registrar o dispositivo. Tente novamente.",
+    avisos_err_server:"Não foi possível conectar ao servidor. Tente novamente.",
+    avisos_err_error:"Ocorreu um erro. Tente novamente.",
     login_subtitle:'Entre para viver a Copa do Mundo',
     register_subtitle:'Crie sua conta · É grátis',
     select_gender:'Selecione o gênero',
@@ -438,6 +471,17 @@ const TRANSLATIONS={
     birthdate:'出生日期',nationality:'国籍',gender:'性别',
     have_account:'已有账号？',no_account:'没有账号？',
     language:'语言',
+    avisos_titulo:"比赛提醒",
+    avisos_desc:"每场比赛开始时通知你。",
+    avisos_on:"已在此手机开启",
+    avisos_off:"已关闭",
+    avisos_wait:"请稍候…",
+    avisos_err_nosoport:"此设备不支持提醒。",
+    avisos_err_denegado:"通知已被阻止。请在手机设置中为 Pronósticos Futbol 开启通知，然后重试。",
+    avisos_err_sinresp:"未获得权限，请重试。",
+    avisos_err_token:"无法注册此设备，请重试。",
+    avisos_err_server:"无法连接服务器，请重试。",
+    avisos_err_error:"出现错误，请重试。",
     login_subtitle:'登录体验世界杯',
     register_subtitle:'创建账号 · 免费',
     select_gender:'选择性别',
@@ -517,6 +561,17 @@ const TRANSLATIONS={
     birthdate:'생년월일',nationality:'국적',gender:'성별',
     have_account:'계정이 있으신가요?',no_account:'계정이 없으신가요?',
     language:'언어',
+    avisos_titulo:"경기 알림",
+    avisos_desc:"경기가 시작되면 알려 드려요.",
+    avisos_on:"이 휴대폰에서 켜짐",
+    avisos_off:"꺼짐",
+    avisos_wait:"잠시만요…",
+    avisos_err_nosoport:"이 기기는 알림을 지원하지 않습니다.",
+    avisos_err_denegado:"알림이 차단되어 있습니다. 휴대폰 설정에서 Pronósticos Futbol 알림을 켠 후 다시 시도하세요.",
+    avisos_err_sinresp:"권한이 허용되지 않았습니다. 다시 시도하세요.",
+    avisos_err_token:"기기를 등록할 수 없습니다. 다시 시도하세요.",
+    avisos_err_server:"서버에 연결할 수 없습니다. 다시 시도하세요.",
+    avisos_err_error:"오류가 발생했습니다. 다시 시도하세요.",
     login_subtitle:'월드컵을 함께 즐기려면 로그인하세요',
     register_subtitle:'계정 만들기 · 무료',
     select_gender:'성별 선택',
@@ -596,6 +651,17 @@ const TRANSLATIONS={
     birthdate:'Date de naissance',nationality:'Nationalité',gender:'Genre',
     have_account:'Déjà un compte?',no_account:'Pas de compte?',
     language:'Langue',
+    avisos_titulo:"ALERTES DE MATCHS",
+    avisos_desc:"On vous prévient au début de chaque match.",
+    avisos_on:"Activées sur ce téléphone",
+    avisos_off:"Désactivées",
+    avisos_wait:"Un instant…",
+    avisos_err_nosoport:"Cet appareil ne prend pas en charge les alertes.",
+    avisos_err_denegado:"Les notifications sont bloquées. Activez-les dans les réglages du téléphone pour Pronósticos Futbol, puis réessayez.",
+    avisos_err_sinresp:"L'autorisation n'a pas été accordée. Réessayez.",
+    avisos_err_token:"Impossible d'enregistrer cet appareil. Réessayez.",
+    avisos_err_server:"Impossible de joindre le serveur. Réessayez.",
+    avisos_err_error:"Une erreur est survenue. Réessayez.",
     login_subtitle:'Connectez-vous pour vivre la Coupe du Monde',
     register_subtitle:'Créez votre compte · Gratuit',
     select_gender:'Sélectionnez votre genre',
@@ -4645,16 +4711,17 @@ function AdminResultados({onClose}){
 
 // ── Interruptor de avisos de inicio de partido (por dispositivo) ──
 function AvisosPartidoCard(){
+  const t=useLang();
   const [activo,setActivo]=useState(()=>{ try{ return localStorage.getItem('pf_avisos_partido')==='1'; }catch(_){ return false; } });
   const [busy,setBusy]=useState(false);
   const [msg,setMsg]=useState('');
   const MSG={
-    'no-soportado':'Este dispositivo no admite avisos.',
-    'denegado':'Las notificaciones están bloqueadas. Actívalas en los ajustes del teléfono para Pronósticos Futbol y vuelve a intentarlo.',
-    'sin-respuesta':'No se dio el permiso. Vuelve a intentarlo.',
-    'sin-token':'No se pudo registrar el dispositivo. Intenta de nuevo.',
-    'servidor':'No se pudo conectar con el servidor. Intenta de nuevo.',
-    'error':'Ocurrió un error. Intenta de nuevo.'
+    'no-soportado':t('avisos_err_nosoport'),
+    'denegado':t('avisos_err_denegado'),
+    'sin-respuesta':t('avisos_err_sinresp'),
+    'sin-token':t('avisos_err_token'),
+    'servidor':t('avisos_err_server'),
+    'error':t('avisos_err_error')
   };
   const cambiar=async()=>{
     if(busy) return;
@@ -4674,9 +4741,9 @@ function AvisosPartidoCard(){
       border:'1px solid var(--br)',padding:'14px 16px'}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}>
         <div style={{flex:1}}>
-          <div style={{fontFamily:'var(--ff)',fontSize:16,letterSpacing:1}}>🔔 AVISOS DE PARTIDOS</div>
+          <div style={{fontFamily:'var(--ff)',fontSize:16,letterSpacing:1}}>🔔 {t('avisos_titulo')}</div>
           <div style={{fontSize:11,color:'var(--muted)',marginTop:4,lineHeight:1.4}}>
-            Te avisamos cuando empiece cada partido.
+            {t('avisos_desc')}
           </div>
         </div>
         <button onClick={cambiar} disabled={busy} aria-pressed={activo}
@@ -4690,7 +4757,7 @@ function AvisosPartidoCard(){
         </button>
       </div>
       <div style={{fontSize:10,marginTop:8,fontWeight:700,color:activo?'var(--grn)':'var(--muted)'}}>
-        {busy?'Un momento…':activo?'Activados en este teléfono':'Desactivados'}
+        {busy?t('avisos_wait'):activo?t('avisos_on'):t('avisos_off')}
       </div>
       {msg&&<div style={{fontSize:11,marginTop:6,color:'#FF6B6B',lineHeight:1.4}}>{msg}</div>}
     </div>
