@@ -470,4 +470,69 @@ export async function deleteUserFromFirestore(userId) {
   } catch(e) { console.warn('deleteUser error:', e); }
 }
 
+// ═══════════════════════════════════════════════════════════════
+// 🔔 AVISOS DE INICIO DE PARTIDO (FCM, tema 'partidos')
+// El interruptor es POR DISPOSITIVO (localStorage). El token se pide con el
+// mismo sw.js de la app (no hay firebase-messaging-sw.js aparte) y se manda
+// al server, que lo suscribe o da de baja del tema.
+// ═══════════════════════════════════════════════════════════════
+const VAPID_KEY    = 'BMUbMBu1BtXrDewODhwGw1VtUb-pl4T3jkChwA4g8CA3EYGghVAMIXlug3MRRNUs0oOrwAMwliM2HNguCG3lARk';
+const CLAVE_AVISOS = 'pf_avisos_partido';   // '1' = activados en este dispositivo
+const CLAVE_TOKEN  = 'pf_push_token';       // último token suscrito
+
+export function avisosPartidoSoportados(){
+  return typeof window !== 'undefined' && 'Notification' in window
+    && 'serviceWorker' in navigator && 'PushManager' in window;
+}
+export function avisosPartidoActivos(){
+  try{ return localStorage.getItem(CLAVE_AVISOS) === '1'; }catch(_){ return false; }
+}
+async function obtenerTokenPush(){
+  const { getMessaging, getToken, isSupported } = await import('firebase/messaging');
+  if(!(await isSupported())) return null;
+  const reg = await navigator.serviceWorker.ready;
+  return getToken(getMessaging(app), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+}
+async function mandarTokenAlServer(ruta, token){
+  const r = await fetch(ruta, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ token }) });
+  return r.ok;
+}
+// Devuelve { ok:true } o { ok:false, motivo:'no-soportado'|'denegado'|'sin-respuesta'|'sin-token'|'servidor'|'error' }
+export async function activarAvisosPartido(){
+  try{
+    if(!avisosPartidoSoportados()) return { ok:false, motivo:'no-soportado' };
+    const perm = await Notification.requestPermission();
+    if(perm !== 'granted') return { ok:false, motivo: perm === 'denied' ? 'denegado' : 'sin-respuesta' };
+    const token = await obtenerTokenPush();
+    if(!token) return { ok:false, motivo:'sin-token' };
+    if(!(await mandarTokenAlServer('/api/push/suscribir', token))) return { ok:false, motivo:'servidor' };
+    localStorage.setItem(CLAVE_TOKEN, token);
+    localStorage.setItem(CLAVE_AVISOS, '1');
+    return { ok:true };
+  }catch(e){
+    console.warn('[avisos] activar:', e && e.message);
+    return { ok:false, motivo:'error' };
+  }
+}
+export async function desactivarAvisosPartido(){
+  try{ localStorage.setItem(CLAVE_AVISOS, '0'); }catch(_){}
+  let token = null;
+  try{ token = localStorage.getItem(CLAVE_TOKEN); }catch(_){}
+  if(token){ try{ await mandarTokenAlServer('/api/push/baja', token); }catch(_){} }
+  return { ok:true };
+}
+// Al abrir la app: si están activados y hay permiso, revisa si FCM rotó el token
+// y vuelve a suscribir el nuevo (si no, los avisos dejarían de llegar en silencio).
+export async function refrescarAvisosPartido(){
+  try{
+    if(!avisosPartidoActivos() || !avisosPartidoSoportados()) return;
+    if(Notification.permission !== 'granted') return;
+    const token = await obtenerTokenPush();
+    if(!token) return;
+    if(token !== localStorage.getItem(CLAVE_TOKEN)){
+      if(await mandarTokenAlServer('/api/push/suscribir', token)) localStorage.setItem(CLAVE_TOKEN, token);
+    }
+  }catch(e){ console.warn('[avisos] refrescar:', e && e.message); }
+}
+
 export default app;

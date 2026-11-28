@@ -4623,6 +4623,60 @@ function AdminResultados({onClose}){
   );
 }
 
+// ── Interruptor de avisos de inicio de partido (por dispositivo) ──
+function AvisosPartidoCard(){
+  const [activo,setActivo]=useState(()=>{ try{ return localStorage.getItem('pf_avisos_partido')==='1'; }catch(_){ return false; } });
+  const [busy,setBusy]=useState(false);
+  const [msg,setMsg]=useState('');
+  const MSG={
+    'no-soportado':'Este dispositivo no admite avisos.',
+    'denegado':'Las notificaciones están bloqueadas. Actívalas en los ajustes del teléfono para Pronósticos Futbol y vuelve a intentarlo.',
+    'sin-respuesta':'No se dio el permiso. Vuelve a intentarlo.',
+    'sin-token':'No se pudo registrar el dispositivo. Intenta de nuevo.',
+    'servidor':'No se pudo conectar con el servidor. Intenta de nuevo.',
+    'error':'Ocurrió un error. Intenta de nuevo.'
+  };
+  const cambiar=async()=>{
+    if(busy) return;
+    setBusy(true); setMsg('');
+    try{
+      const fb=await import('./firebase.js');
+      if(activo){ await fb.desactivarAvisosPartido(); setActivo(false); }
+      else{
+        const r=await fb.activarAvisosPartido();
+        if(r && r.ok) setActivo(true); else setMsg(MSG[r && r.motivo]||MSG.error);
+      }
+    }catch(_){ setMsg(MSG.error); }
+    finally{ setBusy(false); }
+  };
+  return (
+    <div style={{margin:'0 0 14px',background:'var(--surf)',borderRadius:14,
+      border:'1px solid var(--br)',padding:'14px 16px'}}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}>
+        <div style={{flex:1}}>
+          <div style={{fontFamily:'var(--ff)',fontSize:16,letterSpacing:1}}>🔔 AVISOS DE PARTIDOS</div>
+          <div style={{fontSize:11,color:'var(--muted)',marginTop:4,lineHeight:1.4}}>
+            Te avisamos cuando empiece cada partido.
+          </div>
+        </div>
+        <button onClick={cambiar} disabled={busy} aria-pressed={activo}
+          aria-label={activo?'Desactivar avisos de partidos':'Activar avisos de partidos'}
+          style={{width:50,height:28,borderRadius:14,flexShrink:0,position:'relative',
+            border:`1.5px solid ${activo?'var(--gold)':'var(--br)'}`,
+            background:activo?'var(--gold)':'var(--surf2)',
+            cursor:busy?'wait':'pointer',opacity:busy?.6:1,transition:'all .2s',padding:0}}>
+          <span style={{position:'absolute',top:2,left:activo?24:2,width:21,height:21,borderRadius:'50%',
+            background:activo?'#000':'var(--muted)',transition:'left .2s'}}/>
+        </button>
+      </div>
+      <div style={{fontSize:10,marginTop:8,fontWeight:700,color:activo?'var(--grn)':'var(--muted)'}}>
+        {busy?'Un momento…':activo?'Activados en este teléfono':'Desactivados'}
+      </div>
+      {msg&&<div style={{fontSize:11,marginTop:6,color:'#FF6B6B',lineHeight:1.4}}>{msg}</div>}
+    </div>
+  );
+}
+
 function PerfilScreen({user,onLogout,lang='es'}){
   const t = useLang(); // ← translations
   const ini=(user.name||user.email||'U')[0].toUpperCase();
@@ -5132,6 +5186,7 @@ function PerfilScreen({user,onLogout,lang='es'}){
             ))}
           </div>
         </div>
+        <AvisosPartidoCard/>
 
         {/* ── Compartir la app ── */}
         <div style={{margin:'0 0 14px',background:'var(--surf)',borderRadius:14,
@@ -8039,6 +8094,8 @@ export default function App(){
     // Apply user language preference
     if(u.lang && TRANSLATIONS[u.lang]) setLang(u.lang);
     // El permiso de notificaciones ya no se pide al entrar: se pide desde el interruptor de Perfil.
+    // Si los avisos ya estaban activos en este teléfono, revisa si FCM cambió el token y lo resuscribe.
+    import('./firebase.js').then(fb=>fb.refrescarAvisosPartido&&fb.refrescarAvisosPartido()).catch(()=>{});
     // Generar sessionId único para este dispositivo
     const sessionId = 'sess_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
     localStorage.setItem('wc2026_session_'+u.id, sessionId);
