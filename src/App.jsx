@@ -8051,23 +8051,6 @@ export default function App(){
     }catch(e){}
   },[]);
 
-  // ── Push Notification helper ──────────────────────────
-  const requestPush = async () => {
-    if(!('Notification' in window)||!('serviceWorker' in navigator)) return;
-    try {
-      const perm = await Notification.requestPermission();
-      if(perm === 'granted') {
-        console.log('Push notifications activadas ✓');
-        // Notificación de bienvenida
-        new Notification('⚽ Pronosticos Futbol', {
-          body: 'Notificaciones activadas. Te avisaremos cuando empiece cada partido.',
-          icon: '/icon-192.png',
-          badge: '/icon-192.png',
-        });
-      }
-    } catch(e) { console.warn('Push error:', e); }
-  };
-
   const login=async u=>{
     setLogoutMsg('');
     // Para usuarios de Auth, el id correcto es SIEMPRE el uid de Firebase Auth
