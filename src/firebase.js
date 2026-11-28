@@ -497,6 +497,31 @@ async function mandarTokenAlServer(ruta, token){
   const r = await fetch(ruta, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ token }) });
   return r.ok;
 }
+// Con la app viva (abierta o en segundo plano) Firebase NO muestra la notificación:
+// se la entrega a la página. Aquí la mostramos nosotros, con el link del partido.
+let escuchandoPrimerPlano = false;
+async function escucharAvisosEnPrimerPlano(){
+  if(escuchandoPrimerPlano) return;
+  const { getMessaging, onMessage, isSupported } = await import('firebase/messaging');
+  if(!(await isSupported())) return;
+  escuchandoPrimerPlano = true;
+  onMessage(getMessaging(app), async (payload) => {
+    try{
+      if(!avisosPartidoActivos() || Notification.permission !== 'granted') return;
+      const n  = (payload && payload.notification) || {};
+      const id = payload && payload.data && payload.data.matchId;
+      const reg = await navigator.serviceWorker.ready;
+      await reg.showNotification(n.title || 'Pronósticos Futbol', {
+        body: n.body || '',
+        icon: '/icon-192.png',
+        badge: '/icon-192.png',
+        tag: 'partido-' + (id || 'x'),
+        data: { pfAviso: true, link: id ? '/?partido=' + id : '/' }
+      });
+    }catch(e){ console.warn('[avisos] primer plano:', e && e.message); }
+  });
+}
+
 // Devuelve { ok:true } o { ok:false, motivo:'no-soportado'|'denegado'|'sin-respuesta'|'sin-token'|'servidor'|'error' }
 export async function activarAvisosPartido(){
   try{
@@ -508,6 +533,7 @@ export async function activarAvisosPartido(){
     if(!(await mandarTokenAlServer('/api/push/suscribir', token))) return { ok:false, motivo:'servidor' };
     localStorage.setItem(CLAVE_TOKEN, token);
     localStorage.setItem(CLAVE_AVISOS, '1');
+    escucharAvisosEnPrimerPlano().catch(()=>{});
     return { ok:true };
   }catch(e){
     console.warn('[avisos] activar:', e && e.message);
@@ -529,6 +555,7 @@ export async function refrescarAvisosPartido(){
     if(Notification.permission !== 'granted') return;
     const token = await obtenerTokenPush();
     if(!token) return;
+    escucharAvisosEnPrimerPlano().catch(()=>{});
     if(token !== localStorage.getItem(CLAVE_TOKEN)){
       if(await mandarTokenAlServer('/api/push/suscribir', token)) localStorage.setItem(CLAVE_TOKEN, token);
     }
