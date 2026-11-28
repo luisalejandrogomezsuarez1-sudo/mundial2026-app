@@ -6,24 +6,19 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      // Service worker propio (src/sw.js): caché + avisos push de Firebase.
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.js',
       registerType: 'autoUpdate',
       // El manifest ya existe en public/manifest.json y se enlaza desde index.html.
       // Dejamos que el plugin solo genere el service worker, sin tocar el manifest.
       manifest: false,
       injectRegister: 'auto',
-      workbox: {
+      // Lo que antes iba en "workbox" ahora vive en src/sw.js; aquí solo qué se precachea.
+      injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2,jpg,jpeg,webp}'],
-        // SPA: navegaciones sin caché caen al index.html cacheado (offline básico)
-        navigateFallback: '/index.html',
-        // ...PERO nunca para /api/: esas peticiones deben ir SIEMPRE a la red
-        // (Express), no ser respondidas con el index.html por el SW.
-        navigateFallbackDenylist: [/^\/api\//],
-        cleanupOutdatedCaches: true,
-        // CLAVE: el SW nuevo toma control de inmediato sin esperar a que
-        // se cierren todas las pestañas. Combinado con el reload de main.jsx,
-        // el usuario obtiene el JS nuevo sin desinstalar ni reiniciar a mano.
-        skipWaiting: true,
-        clientsClaim: true
+        rollupFormat: 'iife'
       },
       devOptions: {
         enabled: false
