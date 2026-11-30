@@ -1272,7 +1272,7 @@ const GRP_WIN=[
 
 // Partidos de Liga MX: viven en src/data/ligamx.json (los leen la app y server.cjs para los avisos).
 // Para mover un partido, edita isoDate (real) y date (etiqueta) en ese archivo.
-// Semis (ids 1162-1165): placeholders "N° sembrado", fechas/horas PROVISIONALES, editar al publicarse.
+// Semis (ids 1162-1165): equipos reales; hora 19:00 PROVISIONAL, corregir "time" en el JSON al publicarse (el aviso sale a esa hora).
 const LIGAMX_MATCHES = ligamxData;
 
 const LIGAMX_TABLA=[
