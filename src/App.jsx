@@ -2341,13 +2341,13 @@ function MisResultadosLiga({torneo,ligaBets,uid,onBack}){
             display:'flex',alignItems:'center',justifyContent:'center'}}>←</button>
           <div style={{fontFamily:'var(--ff)',fontSize:20,letterSpacing:1.5,color:'var(--txt)'}}>{jBig!=null?String(etiquetaJornada(jBig)).toUpperCase():'MIS RESULTADOS'}</div>
         </div>
-        <div style={{display:'flex',padding:'10px 8px',margin:'4px 16px 8px',border:'2px solid var(--grn)',borderRadius:12}}>
+        <div style={{display:'flex',padding:'10px 8px',margin:'4px 8px 4px',border:'1px solid var(--grn)',borderRadius:12}}>
           {stat(fsU?.ptsLiga!=null?fsU.ptsLiga:tot.pts,'Puntos')}
           {stat(tot.ok+'/'+tot.dec,'Aciertos')}
           {stat(tot.pct+'%','Bating')}
         </div>
         {jBig!=null&&(
-          <div style={{display:'flex',padding:'10px 8px',margin:'0 16px 12px',border:'2px solid var(--grn)',borderRadius:12}}>
+          <div style={{display:'flex',padding:'10px 8px',margin:'0 8px 12px',border:'1px solid var(--grn)',borderRadius:12}}>
             {stat(rH.pts,'Puntos jornada')}
             {stat(rH.ok+'/'+rH.dec,'Aciertos jornada')}
             {stat(rH.pct+'%','Bating jornada')}
