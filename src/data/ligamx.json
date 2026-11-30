@@ -163,5 +163,7 @@
   {"id":1162,"home":"Toluca","away":"Cruz Azul","isoDate":"2026-12-02","date":"Dic 2","time":"19:00","phase":"Liguilla · J20 · Semis Ida","venue":"Estadio Nemesio Diez","city":"Toluca"},
   {"id":1163,"home":"Monterrey","away":"Chivas","isoDate":"2026-12-02","date":"Dic 2","time":"19:00","phase":"Liguilla · J20 · Semis Ida","venue":"Estadio BBVA","city":"Guadalupe, N.L."},
   {"id":1164,"home":"Cruz Azul","away":"Toluca","isoDate":"2026-12-05","date":"Dic 5","time":"19:00","phase":"Liguilla · J21 · Semis Vta","venue":"Estadio Banorte","city":"CDMX"},
-  {"id":1165,"home":"Chivas","away":"Monterrey","isoDate":"2026-12-05","date":"Dic 5","time":"19:00","phase":"Liguilla · J21 · Semis Vta","venue":"Estadio Akron","city":"Zapopan, Jalisco"}
+  {"id":1165,"home":"Chivas","away":"Monterrey","isoDate":"2026-12-05","date":"Dic 5","time":"19:00","phase":"Liguilla · J21 · Semis Vta","venue":"Estadio Akron","city":"Zapopan, Jalisco"},
+  {"id":1166,"home":"2° sembrado","away":"1° sembrado","isoDate":"2026-12-10","date":"Dic 10","time":"19:00","phase":"Liguilla · J22 · Final Ida","venue":"Por definir","city":"Por definir"},
+  {"id":1167,"home":"1° sembrado","away":"2° sembrado","isoDate":"2026-12-13","date":"Dic 13","time":"19:00","phase":"Liguilla · J23 · Final Vta","venue":"Por definir","city":"Por definir"}
 ]
