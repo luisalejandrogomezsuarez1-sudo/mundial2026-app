@@ -1397,6 +1397,10 @@ app.post('/api/admin/puntos-liga', async (req,res)=>{
   ]);
   // "¿Quién avanza?" — puntos fijos por id del partido de VUELTA de cada serie
   const PTS_AVANZA = {1158:5,1159:5,1160:5,1161:5, 1164:7,1165:7, 1167:10};
+  // Mercados extra de la Final (marcador exacto / ambos anotan / más-menos 2.5): puntos fijos.
+  // Se califican con el marcador capturado en admin (90 minutos). Selecciones: exacto "2-1", btts "si"/"no", ou "mas"/"menos".
+  const FINAL_EXTRA_IDS = new Set([1166,1167]);
+  const PTS_FINAL_EXTRA = {exacto:15, btts:4, ou:4};
 
   try{
     const docId = 'scores_'+torneoId;
@@ -1430,6 +1434,19 @@ app.post('/api/admin/puntos-liga', async (req,res)=>{
           const sA = scores[midA], ptsA = PTS_AVANZA[Number(midA)];
           if(ptsA && sA && sA.status==='finalizado' && (sA.avanza==='H'||sA.avanza==='A')){
             if(b.selection===sA.avanza){ pts += ptsA; hits++; det[b.id] = ptsA; }
+            else det[b.id] = 0;
+          }
+          continue;
+        }
+        if(b && b.id && (b.category==='exacto'||b.category==='btts'||b.category==='ou')){
+          const midE = String(b.id).replace(/^m/,'').replace(/-(exacto|btts|ou)$/,'');
+          const sE = scores[midE], ptsE = PTS_FINAL_EXTRA[b.category];
+          if(FINAL_EXTRA_IDS.has(Number(midE)) && sE && sE.status==='finalizado' && okNum(sE.gh) && okNum(sE.ga)){
+            const gh = Number(sE.gh), ga = Number(sE.ga);
+            const real = b.category==='exacto' ? (gh+'-'+ga)
+                       : b.category==='btts' ? ((gh>0 && ga>0) ? 'si' : 'no')
+                       : ((gh+ga) > 2.5 ? 'mas' : 'menos');
+            if(String(b.selection||'').trim().toLowerCase()===real){ pts += ptsE; hits++; det[b.id] = ptsE; }
             else det[b.id] = 0;
           }
           continue;

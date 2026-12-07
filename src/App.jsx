@@ -2253,7 +2253,7 @@ function MisResultadosLiga({torneo,ligaBets,uid,onBack}){
   };
   // Un partido por fila con sus picks (1X2 y, en vuelta, avanza). J1-J3 (ids<1028) no puntúan.
   const filas=(torneo.partidos||[]).filter(m=>m.id>=1028).map(m=>{
-    const picks=['1x2','avanza'].map(cat=>{
+    const picks=['1x2','avanza','exacto','btts','ou'].map(cat=>{
       const id='m'+m.id+'-'+cat, b=bets[id];
       if(!b) return null;
       return {id,cat,sel:String(b.selection||'').toUpperCase(),txt:nomSel(m,b.selection,cat),pts:det[id]};
@@ -2296,6 +2296,7 @@ function MisResultadosLiga({torneo,ligaBets,uid,onBack}){
         {fj.map(({m,picks})=>{
           const s=scores[m.id], fin=!!(s&&s.status==='finalizado');
           const p1=picks.find(p=>p.cat==='1x2'), pA=picks.find(p=>p.cat==='avanza');
+          const pE=picks.find(p=>p.cat==='exacto'), pB=picks.find(p=>p.cat==='btts'), pO=picks.find(p=>p.cat==='ou');
           const est=p=>(!p||p.pts==null)?'pend':(Number(p.pts)>0?'ok':'mal');
           const dec=picks.some(p=>p.pts!=null);
           const hit=picks.some(p=>est(p)==='ok');
@@ -2319,6 +2320,13 @@ function MisResultadosLiga({torneo,ligaBets,uid,onBack}){
                   <div style={{display:'flex',gap:4,marginTop:4,alignItems:'center'}}>
                     <span style={{fontSize:10,color:'var(--muted)',flexShrink:0}}>Pasa:</span>
                     {pill(m.home,pA.sel==='H',est(pA))}{pill(m.away,pA.sel==='A',est(pA))}
+                  </div>
+                )}
+                {(pE||pB||pO)&&(
+                  <div style={{display:'flex',gap:4,marginTop:4,alignItems:'center'}}>
+                    {pE&&pill('Exacto '+pE.sel,true,est(pE))}
+                    {pB&&pill('Ambos: '+(pB.sel==='SI'?'Sí':'No'),true,est(pB))}
+                    {pO&&pill((pO.sel==='MAS'?'Más':'Menos')+' 2.5',true,est(pO))}
                   </div>
                 )}
               </div>
@@ -7215,6 +7223,49 @@ function BetsScreenLiga({torneo,ligaBets,placeBetLiga}){
                             color:selA===k?'#000':'inherit',
                             cursor:lk?'not-allowed':'pointer'}}>{lab}</button>
                       ))}
+                    </div>
+                  </div>
+                );
+              })()}
+              {(m.id===1166||m.id===1167)&&(()=>{
+                const sb=(cat)=>bets['m'+m.id+'-'+cat]?.selection;
+                const put=(cat,val)=>{if(!lk)placeBetLiga(torneo.id,{id:'m'+m.id+'-'+cat,category:cat,selection:val,odds:1,ts:Date.now()});};
+                const ex=String(sb('exacto')||'').split('-');
+                const exH=ex.length===2?ex[0]:'', exA=ex.length===2?ex[1]:'';
+                const selSt={flex:1,minWidth:0,padding:'7px 4px',borderRadius:8,fontSize:14,fontWeight:800,textAlign:'center',
+                  background:'#1a1a2e',color:'#fff',border:'1px solid '+(exH!==''?'var(--gold)':'rgba(255,255,255,.18)')};
+                const btn=(cat,val,lab)=>(
+                  <button key={val} disabled={lk} onClick={()=>put(cat,val)}
+                    style={{flex:1,minWidth:0,padding:'8px 4px',borderRadius:8,textAlign:'center',fontSize:12,fontWeight:800,whiteSpace:'nowrap',
+                      border:'1px solid '+(sb(cat)===val?'var(--gold)':'rgba(255,255,255,.18)'),
+                      background:sb(cat)===val?'var(--gold)':'transparent',
+                      color:sb(cat)===val?'#000':'inherit',
+                      cursor:lk?'not-allowed':'pointer'}}>{lab}</button>
+                );
+                return(
+                  <div style={{marginTop:10,paddingTop:8,borderTop:'1px solid rgba(255,255,255,.10)'}}>
+                    <div style={{fontSize:11,color:'var(--gold)',fontWeight:800,letterSpacing:1,marginBottom:6}}>MERCADOS DE LA FINAL</div>
+                    <div style={{fontSize:10,color:'var(--muted)',marginBottom:4}}>Marcador exacto · 15 pts</div>
+                    <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:8}}>
+                      <span style={{flex:1,minWidth:0,fontSize:11,fontWeight:700,textAlign:'right',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{m.home}</span>
+                      <select disabled={lk} value={exH} onChange={e=>{const h=e.target.value;if(h!=='')put('exacto',h+'-'+(exA===''?'0':exA));}} style={selSt}>
+                        <option value="">–</option>
+                        {[0,1,2,3,4,5,6,7,8,9].map(n=><option key={n} value={String(n)}>{n}</option>)}
+                      </select>
+                      <span style={{fontWeight:800}}>-</span>
+                      <select disabled={lk} value={exA} onChange={e=>{const a=e.target.value;if(a!=='')put('exacto',(exH===''?'0':exH)+'-'+a);}} style={selSt}>
+                        <option value="">–</option>
+                        {[0,1,2,3,4,5,6,7,8,9].map(n=><option key={n} value={String(n)}>{n}</option>)}
+                      </select>
+                      <span style={{flex:1,minWidth:0,fontSize:11,fontWeight:700,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{m.away}</span>
+                    </div>
+                    <div style={{fontSize:10,color:'var(--muted)',marginBottom:4}}>¿Ambos anotan? · 4 pts</div>
+                    <div style={{display:'flex',gap:6,marginBottom:8}}>
+                      {btn('btts','si','Sí')}{btn('btts','no','No')}
+                    </div>
+                    <div style={{fontSize:10,color:'var(--muted)',marginBottom:4}}>Total de goles · 4 pts</div>
+                    <div style={{display:'flex',gap:6}}>
+                      {btn('ou','mas','Más de 2.5')}{btn('ou','menos','Menos de 2.5')}
                     </div>
                   </div>
                 );
