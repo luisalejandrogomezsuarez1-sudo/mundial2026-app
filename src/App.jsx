@@ -1272,7 +1272,7 @@ const GRP_WIN=[
 
 // Partidos de Liga MX: viven en src/data/ligamx.json (los leen la app y server.cjs para los avisos).
 // Para mover un partido, edita isoDate (real) y date (etiqueta) en ese archivo.
-// Semis (ids 1162-1165): equipos y horarios oficiales. Final (1166/1167): equipos "sembrado" y fechas PROVISIONALES (10 y 13 Dic; 24 y 27 Dic si Toluca llega a la final): corregir en el JSON al definirse.
+// Semis (ids 1162-1165) y Final (1166/1167, Cruz Azul-Chivas): equipos y horarios oficiales.
 const LIGAMX_MATCHES = ligamxData;
 
 const LIGAMX_TABLA=[
