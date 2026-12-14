@@ -1274,6 +1274,8 @@ const GRP_WIN=[
 // Para mover un partido, edita isoDate (real) y date (etiqueta) en ese archivo.
 // Semis (ids 1162-1165) y Final (1166/1167, Cruz Azul-Chivas): equipos y horarios oficiales.
 const LIGAMX_MATCHES = ligamxData;
+// Campeón del torneo de Liga MX: tarjeta dorada en el inicio y 👑 en su escudo. Para el próximo torneo cambia o pon null.
+const LIGAMX_CAMPEON = {equipo:'Cruz Azul', torneo:'Apertura 2026', detalle:'Global 3-3 · Ganó 5-4 en penales ante Chivas'};
 
 const LIGAMX_TABLA=[
   {name:'Tabla General', teams:[
@@ -3091,6 +3093,21 @@ function HomeScreen({onMatch,onGoToCal,onEquipo,onMisResultados,torneo}){
         <CommentMarquee torneo={torneo}/>
         <SponsorBanner/>
         <div style={{padding:'10px 12px 16px'}}>
+          {torneo.id==='ligamxAp2026'&&LIGAMX_CAMPEON&&(
+            <div onClick={()=>onEquipo&&onEquipo(LIGAMX_CAMPEON.equipo)} style={{cursor:'pointer',marginBottom:10,padding:'14px 14px 12px',borderRadius:12,
+              border:'2px solid #F0A500',background:'linear-gradient(135deg,rgba(240,165,0,.22),rgba(240,165,0,.05))',
+              display:'flex',alignItems:'center',gap:12}}>
+              <div style={{position:'relative',flexShrink:0,paddingTop:8}}>
+                <TeamCrest name={LIGAMX_CAMPEON.equipo} size={52} emojiSize={40}/>
+                <span style={{position:'absolute',top:-8,left:'50%',transform:'translateX(-50%)',fontSize:22,lineHeight:1}}>👑</span>
+              </div>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontFamily:'var(--ff)',fontSize:20,letterSpacing:1.5,color:'#F0A500',lineHeight:1}}>🏆 ¡CAMPEÓN!</div>
+                <div style={{fontSize:15,fontWeight:800,color:'#fff',marginTop:4}}>{LIGAMX_CAMPEON.equipo} · {LIGAMX_CAMPEON.torneo}</div>
+                <div style={{fontSize:11,color:'var(--muted)',marginTop:3}}>{LIGAMX_CAMPEON.detalle}</div>
+              </div>
+            </div>
+          )}
           {onMisResultados&&(
             <button onClick={onMisResultados} style={{position:'relative',width:'100%',height:56,marginBottom:10,padding:0,borderRadius:12,cursor:'pointer',overflow:'hidden',
               border:'2px solid var(--grn)',
@@ -3107,7 +3124,12 @@ function HomeScreen({onMatch,onGoToCal,onEquipo,onMisResultados,torneo}){
                 style={{cursor:'pointer',background:'rgba(255,255,255,.03)',
                   border:'1px solid rgba(255,255,255,.08)',
                   borderRadius:12,padding:'12px 6px',display:'flex',flexDirection:'column',alignItems:'center',gap:7}}>
-                <TeamCrest name={nombre} size={52} emojiSize={40}/>
+                <div style={{position:'relative'}}>
+                  <TeamCrest name={nombre} size={52} emojiSize={40}/>
+                  {torneo.id==='ligamxAp2026'&&LIGAMX_CAMPEON&&LIGAMX_CAMPEON.equipo===nombre&&(
+                    <span style={{position:'absolute',top:-12,left:'50%',transform:'translateX(-50%)',fontSize:18,lineHeight:1}}>👑</span>
+                  )}
+                </div>
                 <span style={{fontSize:12,fontWeight:600,color:'var(--txt)',textAlign:'center',lineHeight:1.15,
                   overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:'100%'}}>{nombre}</span>
               </div>
