@@ -1361,6 +1361,8 @@ const TORNEOS = {
   ligamxAp2026: {
     id: 'ligamxAp2026',
     temporada: 'Apertura 2026',
+    idMinPuntua: 1028,       // J1-J3 (ids 1001-1027) fueron de prueba. Debe coincidir con REGLAS_LIGA en server.cjs
+    idsFinal: [1166,1167],   // mercados extra de la Final. Debe coincidir con REGLAS_LIGA en server.cjs
     nombre: 'Liga Mexicana',
     formato: 'liga',
     color: 'verde',
@@ -2258,8 +2260,8 @@ function MisResultadosLiga({torneo,ligaBets,uid,onBack}){
     if(cat==='avanza') return s==='H'?m.home:s==='A'?m.away:'—';
     return s==='1'?m.home:s==='2'?m.away:s==='X'?'Empate':'—';
   };
-  // Un partido por fila con sus picks (1X2 y, en vuelta, avanza). J1-J3 (ids<1028) no puntúan.
-  const filas=(torneo.partidos||[]).filter(m=>m.id>=1028).map(m=>{
+  // Un partido por fila con sus picks (1X2 y, en vuelta, avanza). Ids menores a idMinPuntua del torneo no puntúan.
+  const filas=(torneo.partidos||[]).filter(m=>m.id>=(TORNEOS[torneo.id]?.idMinPuntua||0)).map(m=>{
     const picks=['1x2','avanza','exacto','btts','ou'].map(cat=>{
       const id='m'+m.id+'-'+cat, b=bets[id];
       if(!b) return null;
@@ -7316,7 +7318,7 @@ function BetsScreenLiga({torneo,ligaBets,placeBetLiga}){
                   </div>
                 );
               })()}
-              {(m.id===1166||m.id===1167)&&(()=>{
+              {(TORNEOS[torneo?.id]?.idsFinal||[]).includes(m.id)&&(()=>{
                 const sb=(cat)=>bets['m'+m.id+'-'+cat]?.selection;
                 const put=(cat,val)=>{if(!lk)placeBetLiga(torneo.id,{id:'m'+m.id+'-'+cat,category:cat,selection:val,odds:1,ts:Date.now()});};
                 const ex=String(sb('exacto')||'').split('-');
@@ -8477,10 +8479,11 @@ export default function App(){
     if(Date.now()>av.hasta){ partidoAvisoRef.current=null; return; }
     if(!user||screen!=='selector') return;
     try{ window.history.replaceState({},'','/'); }catch(_){}
-    const m=LIGAMX_MATCHES.find(p=>p.id===av.id);
+    const tl=Object.values(TORNEOS).find(t=>t.formato==='liga'&&(t.partidos||[]).some(p=>p.id===av.id));
+    const m=tl?(tl.partidos||[]).find(p=>p.id===av.id):null;
     if(!m){ partidoAvisoRef.current=null; return; }
     setCalFechaAviso(m.isoDate);
-    setTorneoActivo('ligamxAp2026');
+    setTorneoActivo(tl.id);
     setTab('cal');
     setScreen('app');
   },[screen,user]);
