@@ -1371,6 +1371,8 @@ const TORNEOS = {
 };
 // ¿El torneo es de formato liga (Liga MX Apertura, Clausura, etc.)?
 const esTorneoLiga = id => TORNEOS[id]?.formato==='liga';
+// Campo de puntos por torneo (MISMA regla que server.cjs /api/admin/puntos-liga): Apertura 2026 = 'ptsLiga'; demás = 'ptsLiga_<id>'
+const campoPtsLiga = id => id==='ligamxAp2026' ? 'ptsLiga' : 'ptsLiga_'+id;
 
 const THEMES={
   mundial2026:{},
@@ -2250,7 +2252,7 @@ function MisResultadosLiga({torneo,ligaBets,uid,onBack}){
     return()=>{ vivo=false; };
   },[uid]);
   const bets=(ligaBets&&ligaBets[torneo.id])||{};
-  const det=(fsU&&fsU.ptsLigaDetalle)||{};
+  const det=(fsU&&fsU[campoPtsLiga(torneo.id)+'Detalle'])||{};
   const nomSel=(m,sel,cat)=>{
     const s=String(sel||'').toUpperCase();
     if(cat==='avanza') return s==='H'?m.home:s==='A'?m.away:'—';
@@ -2355,7 +2357,7 @@ function MisResultadosLiga({torneo,ligaBets,uid,onBack}){
           <div style={{fontFamily:'var(--ff)',fontSize:20,letterSpacing:1.5,color:'var(--txt)'}}>{jBig!=null?String(etiquetaJornada(jBig)).toUpperCase():'MIS RESULTADOS'}</div>
         </div>
         <div style={{display:'flex',padding:'10px 8px',margin:'4px 8px 4px',border:'1px solid var(--grn)',borderRadius:12}}>
-          {stat(fsU?.ptsLiga!=null?fsU.ptsLiga:tot.pts,'Puntos')}
+          {stat(fsU?.[campoPtsLiga(torneo.id)]!=null?fsU[campoPtsLiga(torneo.id)]:tot.pts,'Puntos')}
           {stat(tot.ok+'/'+tot.dec,'Aciertos')}
           {stat(tot.pct+'%','Bating')}
         </div>
@@ -5787,7 +5789,7 @@ function GruposScreen({user,userBets,credito,creditoLoading,onPagar,onRecheckAcc
       col:'#F0A500',   // hex fijo: se le concatena alfa ('30','60'); var(--gold) no admite eso
       // pts y locked vienen del servidor (member real); si no existe, de locks local
       pts: mine?.pts!=null ? mine.pts : 0,
-      ptsLiga: mine?.ptsLiga!=null ? mine.ptsLiga : 0,
+      [campoPtsLiga(torneoId)]: mine?.[campoPtsLiga(torneoId)]!=null ? mine[campoPtsLiga(torneoId)] : 0,
       locked: mine?.locked!=null ? !!mine.locked : !!l,
       lockedAt: mine?.lockedAt || l?.lockedAt || null,
       bets:l?(l.bets||[]).map(b=>({id:b.id,cat:b.category,sel:b.selection,odds:b.odds})):[],
@@ -5808,7 +5810,7 @@ function GruposScreen({user,userBets,credito,creditoLoading,onPagar,onRecheckAcc
     });
     const esLiga=esTorneoLiga(torneoId);
     return [...others,ue]
-      .map(m=>({...m, pts: esLiga ? (m.ptsLiga||0) : (m.pts||0)}))
+      .map(m=>({...m, pts: esLiga ? (m[campoPtsLiga(torneoId)]||0) : (m.pts||0)}))
       .sort((a,b)=>(b.pts||0)-(a.pts||0));
   };
 
