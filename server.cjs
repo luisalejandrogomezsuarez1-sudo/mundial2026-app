@@ -50,7 +50,7 @@ function afFetch(endpoint){
 // ── Datos en vivo: whitelist de documentos y copia en memoria ────
 // liveCache guarda la última versión de cada doc para servirla por HTTP
 // (GET /api/live/:docId) sin que cada usuario abra un onSnapshot a Firestore.
-const LIVE_DOCS    = ['matches','standings','scorers','fixtures','bracket','banner','livemanual','scores','scores_ligamxAp2026','banner_mundial2026','banner_ligamxAp2026'];
+const LIVE_DOCS    = ['matches','standings','scorers','fixtures','bracket','banner','livemanual','scores','scores_ligamxAp2026','banner_mundial2026','banner_ligamxAp2026','scores_ligamxCl2027','banner_ligamxCl2027'];
 // Docs editados a mano (no vienen del polling de API-Football). Antes se leían
 // de Firestore en CADA request (caro: escalaba con usuarios). Ahora se cachean
 // en memoria con TTL por doc: solo se relee Firestore al vencer el TTL.
@@ -1362,7 +1362,7 @@ app.post('/api/admin/puntos', async (req,res)=>{
 // ── Marcadores por torneo (captura manual admin) ──
 // Body: { key, torneoId, scores:{ matchId:{gh,ga,status} } }
 // Guarda live/scores_<torneoId>. Genérico: sirve para Liga MX, Champions, etc.
-const TORNEOS_SCORES_OK = ['ligamxAp2026'];  // añadir aquí nuevos torneos (p.ej. 'championsLeague')
+const TORNEOS_SCORES_OK = ['ligamxAp2026','ligamxCl2027'];  // añadir aquí nuevos torneos (p.ej. 'championsLeague')
 app.post('/api/admin/scores-torneo', async (req,res)=>{
   if(!ADMIN_KEY || req.body.key !== ADMIN_KEY)
     return res.status(403).json({error:'Forbidden'});
@@ -1377,7 +1377,7 @@ app.post('/api/admin/scores-torneo', async (req,res)=>{
 });
 
 // ── Puntos Liga MX ────────────────────────────────────────────
-// Bolsa SEPARADA del Mundial: escribe users/{uid}.ptsLiga, nunca .pts
+// Bolsa SEPARADA del Mundial: escribe users/{uid}.ptsLiga (Apertura 2026) o .ptsLiga_<torneoId> (demás torneos), nunca .pts
 // Lee ligaBets[torneoId] (objeto) y live/scores_<torneoId>.
 // Fórmula: 3 × cuota guardada en cada bet. Empate SÍ cuenta.
 app.post('/api/admin/puntos-liga', async (req,res)=>{
@@ -1388,6 +1388,9 @@ app.post('/api/admin/puntos-liga', async (req,res)=>{
   if(!TORNEOS_SCORES_OK.includes(torneoId))
     return res.status(400).json({error:'torneoId no permitido'});
   const dryRun = req.body.dryRun === true;
+
+  // Campo de puntos por torneo: el Apertura 2026 conserva 'ptsLiga'; los demás usan 'ptsLiga_<torneoId>'
+  const campo = torneoId==='ligamxAp2026' ? 'ptsLiga' : 'ptsLiga_'+torneoId;
 
   // Ids de partidos de J1-J3 (jornadas de prueba, no puntúan)
   const IDS_NO_PUNTUAN = new Set([
@@ -1468,7 +1471,7 @@ app.post('/api/admin/puntos-liga', async (req,res)=>{
       if(u.email) ptsByAlias['email:'+String(u.email).toLowerCase().trim()] = pts;
       summary.push({ uid: docSnap.id, name: u.name||'', bets: Object.keys(lb).length, hits, pts });
       if(!dryRun){
-        batch.update(docSnap.ref, { ptsLiga: pts, ptsLigaDetalle: det, ptsLigaUpdatedAt: new Date().toISOString() });
+        batch.update(docSnap.ref, { [campo]: pts, [campo+'Detalle']: det, [campo+'UpdatedAt']: new Date().toISOString() });
         if(++pending >= 400){ await batch.commit(); written += pending; batch = db.batch(); pending = 0; }
       }
     }
@@ -1493,7 +1496,7 @@ app.post('/api/admin/puntos-liga', async (req,res)=>{
         let changed = false;
         const members = g.members.map(m=>{
           const np = ptsForMember(m);
-          if(np!=null && m.ptsLiga!==np){ changed = true; miembrosActualizados++; return { ...m, ptsLiga: np }; }
+          if(np!=null && m[campo]!==np){ changed = true; miembrosActualizados++; return { ...m, [campo]: np }; }
           return m;
         });
         if(changed){
@@ -1508,7 +1511,7 @@ app.post('/api/admin/puntos-liga', async (req,res)=>{
     }
 
     summary.sort((a,b)=>b.pts-a.pts);
-    res.json({ ok:true, dryRun, torneoId, usuariosConBets: summary.length,
+    res.json({ ok:true, dryRun, torneoId, campo, usuariosConBets: summary.length,
                escritos: dryRun?0:written, gruposActualizados, miembrosActualizados, ranking: summary });
   }catch(e){ console.warn('admin/puntos-liga error:', e.message); res.status(500).json({error:e.message}); }
 });
