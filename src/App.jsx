@@ -8117,21 +8117,30 @@ function SelectorTorneos({onPick,onProfile,user}){
   const [aviso,setAviso]=useState(false);
   const tiles=[
     {id:'euro',   nombre:'EURO CUP', sub:'2026/27', color:'#1E6FE0', activo:false, img:'/tile-eurocup.jpg'},
-    {id:'ligamxAp2026', nombre:'LIGA MEXICANA', sub:'Apertura 2026', color:'#1EC66C', activo:true, img:'/tile-ligamx.jpg'},
+    {id:'ligamx', nombre:'LIGA MEXICANA', sub:'Apertura / Clausura', color:'#1EC66C', activo:true, img:'/tile-ligamx.jpg'},
     {id:'mundial2026',  nombre:'PRONÓSTICOS FÚTBOL', sub:'2026', color:'var(--gold)', activo:true, img:'/tile-mundial.jpg'},
   ];
+  const [sub,setSub]=useState(null);
+  const subTiles={
+    ligamx:[
+      {id:'ligamxAp2026', nombre:'APERTURA 2026', sub:'Finalizado', color:'#1EC66C', activo:true, img:'/tile-ap2026.png'},
+      {id:'ligamxCl2027', nombre:'CLAUSURA 2027', sub:'Próximamente', color:'#1EC66C', activo:false, img:'/tile-cl2027.png'},
+    ],
+  };
+  const lista=sub?subTiles[sub]:tiles;
   return (
     <div style={{height:'100dvh',background:'var(--bg)',display:'flex',flexDirection:'column',gap:12,padding:'12px 14px 18px'}}>
       <div style={{position:'relative',textAlign:'center',flex:'none',padding:'4px 0 2px'}}>
         <div style={{fontFamily:'var(--ff)',fontSize:22,letterSpacing:1,color:'var(--txt)',lineHeight:1.15}}>PRONÓSTICOS <span style={{color:'#1EC66C'}}>FÚTBOL 2026</span></div>
         <div style={{fontSize:10,color:'var(--muted)',letterSpacing:3,marginTop:4}}>VIVE LA PASIÓN</div>
+        {sub&&<div onClick={()=>setSub(null)} style={{position:'absolute',top:0,left:2,cursor:'pointer',padding:'2px 10px',fontSize:28,lineHeight:'28px',color:'var(--txt)'}}>‹</div>}
         <div onClick={onProfile} style={{position:'absolute',top:0,right:2,cursor:'pointer',padding:6,borderRadius:'50%',animation:!user?'pulseWhite 1.6s ease-in-out infinite':'none'}}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--txt)" strokeWidth="1.6"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>
         </div>
       </div>
-      {tiles.map(tl=>(
+      {lista.map(tl=>(
         <div key={tl.id}
-          onClick={()=>{ if(!tl.activo) return; if(!user){ setAviso(true); return; } onPick(tl.id); }}
+          onClick={()=>{ if(!tl.activo) return; if(!user){ setAviso(true); return; } if(subTiles[tl.id]){ setSub(tl.id); return; } onPick(tl.id); }}
           style={{position:'relative',flex:1,borderRadius:16,
             cursor:tl.activo?'pointer':'not-allowed',opacity:tl.activo?1:0.55,
             background:`linear-gradient(180deg, rgba(6,10,24,.15), rgba(6,10,24,.35)), url(${tl.img}) center/cover no-repeat`,
