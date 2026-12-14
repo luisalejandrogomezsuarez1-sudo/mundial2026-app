@@ -1360,6 +1360,7 @@ const TORNEOS = {
   },
   ligamxAp2026: {
     id: 'ligamxAp2026',
+    temporada: 'Apertura 2026',
     nombre: 'Liga Mexicana',
     formato: 'liga',
     color: 'verde',
@@ -4224,6 +4225,10 @@ function AdminResultados({onClose}){
   const [keyMsg,setKeyMsg]=useState('');
   const [sec,setSec]=useState('tabla'); // tabla | goles | puntos | llave
   const [grupo,setGrupo]=useState('ligamx'); // mundial | ligamx
+  // Torneo de liga que se administra (selector). El más reciente primero.
+  const ligaTorneos=Object.values(TORNEOS).filter(t=>t.formato==='liga').reverse();
+  const [ligaTorneoId,setLigaTorneoId]=useState(()=>ligaTorneos[0]?.id||'ligamxAp2026');
+  const ligaPartidos=TORNEOS[ligaTorneoId]?.partidos||[];
   // ── Captura Liga MX (torneo no-Mundial) ──
   const [ligaAdmin,setLigaAdmin]=useState({});     // { matchId:{gh,ga,status} }
   // Foto normalizada de lo último cargado/guardado en el servidor, para detectar cambios sin guardar
@@ -4244,11 +4249,14 @@ function AdminResultados({onClose}){
   const [ligaCargado,setLigaCargado]=useState(false);
   const [jornadaSel,setJornadaSel]=useState(1);
   useEffect(()=>{
-    fetch('/api/live/scores_ligamxAp2026')
+    let vivo=true;
+    setLigaAdmin({}); setLigaGuardado('{}'); setLigaCargado(false); setJornadaSel(1);
+    fetch('/api/live/scores_'+ligaTorneoId)
       .then(r=>r.json())
-      .then(d=>{ if(d?.scores){ setLigaAdmin(d.scores); setLigaGuardado(normLiga(d.scores)); setLigaCargado(true); } })
+      .then(d=>{ if(vivo&&d?.scores){ setLigaAdmin(d.scores); setLigaGuardado(normLiga(d.scores)); setLigaCargado(true); } })
       .catch(()=>{});
-  },[]);
+    return()=>{ vivo=false; };
+  },[ligaTorneoId]);
   const guardarLigaMX=async()=>{
     if(!ligaCargado){ setMsg('❌ No se cargaron los marcadores de Liga MX desde el servidor. Cierra y vuelve a abrir el panel antes de guardar (si guardas así se borraría lo que ya está guardado).'); return false; }
     const okNum=v=>v!==''&&v!=null&&!isNaN(Number(v));
@@ -4256,7 +4264,7 @@ function AdminResultados({onClose}){
     Object.entries(ligaAdmin).forEach(([id,s])=>{
       limpio[id]={...s,gh:okNum(s?.gh)?Number(s.gh):'',ga:okNum(s?.ga)?Number(s.ga):''};
     });
-    const d=await post('/api/admin/scores-torneo',{torneoId:'ligamxAp2026',scores:limpio});
+    const d=await post('/api/admin/scores-torneo',{torneoId:ligaTorneoId,scores:limpio});
     if(d?.ok){ setLigaGuardado(normLiga(limpio)); setMsg(`✅ Liga MX guardada (${d.count} partidos)`); return true; }
     return false;
   };
@@ -4351,7 +4359,7 @@ function AdminResultados({onClose}){
     if(!adminKey) return;
     let vivo=true;
     fetch('/api/admin/puntos-liga',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({key:adminKey,torneoId:'ligamxAp2026',dryRun:true})})
+      body:JSON.stringify({key:adminKey,torneoId:ligaTorneoId,dryRun:true})})
       .then(r=>r.json().then(d=>({ok:r.ok,d})))
       .then(({ok,d})=>{
         if(!vivo) return;
@@ -4360,14 +4368,14 @@ function AdminResultados({onClose}){
       })
       .catch(e=>{ if(vivo) setRankingLigaErr(e.message); });
     return()=>{ vivo=false; };
-  },[adminKey]);
+  },[adminKey,ligaTorneoId]);
   const calcPuntosLiga=async()=>{
     if(ligaDirty){
       if(!window.confirm('Hay cambios sin guardar en Liga MX (marcadores, estado o "Pasa").\n\n¿Guardarlos antes de calcular los puntos?')) return;
       const ok=await guardarLigaMX();
       if(!ok) return;   // guardarLigaMX/post ya dejaron el motivo en msg; no se calculan puntos
     }
-    const d=await post('/api/admin/puntos-liga',{torneoId:'ligamxAp2026'});
+    const d=await post('/api/admin/puntos-liga',{torneoId:ligaTorneoId});
     if(d?.ok){
       setRankingLiga(d.ranking||[]);
       setMsg(`✅ Puntos Liga MX actualizados: ${d.escritos} usuarios, ${d.miembrosActualizados} miembros`);
@@ -4668,11 +4676,17 @@ function AdminResultados({onClose}){
 
         {grupo==='ligamx'&&(
           <div>
+            <div style={{fontSize:11,color:'var(--muted)',marginBottom:4}}>Torneo</div>
+            <select value={ligaTorneoId} disabled={busy}
+              onChange={e=>{ if(ligaDirty&&!window.confirm('Hay cambios sin guardar en este torneo.\n\n¿Descartarlos y cambiar de torneo?')) return; setRankingLiga(null); setRankingLigaErr(''); setMsg(''); setLigaTorneoId(e.target.value); }}
+              style={{...inp,width:'100%',marginBottom:12}}>
+              {ligaTorneos.map(t=><option key={t.id} value={t.id}>{t.temporada||t.nombre}</option>)}
+            </select>
             <div style={{fontSize:11,color:'var(--muted)',marginBottom:10,lineHeight:1.5}}>
               Selecciona la jornada, mete el marcador final y marca <strong>FIN</strong>. Pulsa <strong>Guardar Liga MX</strong>.
             </div>
             <div style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:12}}>
-              {[...new Set(LIGAMX_MATCHES.map(jornadaDe))].filter(j=>j>0).sort((a,b)=>a-b).map(j=>(
+              {[...new Set(ligaPartidos.map(jornadaDe))].filter(j=>j>0).sort((a,b)=>a-b).map(j=>(
                 <button key={j} onClick={()=>setJornadaSel(j)}
                   style={{background:jornadaSel===j?'var(--gold)':'var(--surf)',
                     color:jornadaSel===j?'#000':'var(--muted)',border:`1px solid ${jornadaSel===j?'var(--gold)':'var(--br)'}`,
@@ -4682,7 +4696,7 @@ function AdminResultados({onClose}){
               ))}
             </div>
             <div style={{display:'flex',flexDirection:'column',gap:6,marginBottom:14}}>
-              {LIGAMX_MATCHES.filter(m=>jornadaDe(m)===jornadaSel).map(m=>{
+              {ligaPartidos.filter(m=>jornadaDe(m)===jornadaSel).map(m=>{
                 const s=ligaAdmin[m.id]||{gh:'',ga:''};
                 return(
                   <div key={m.id} style={{display:'flex',flexWrap:'wrap',alignItems:'center',gap:6,
