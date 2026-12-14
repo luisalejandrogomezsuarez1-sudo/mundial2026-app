@@ -1592,7 +1592,11 @@ app.post('/api/push/baja',      (req,res)=>cambiarTemaPush(req,res,false));
 // Horarios: src/data/ligamx.json (la misma lista que usa la app). Las horas están en
 // hora del centro de México; México no tiene horario de verano desde 2022 → UTC-6 fijo.
 // Railway corre en UTC, por eso la fecha se arma con -06:00 explícito.
-const LIGAMX_PARTIDOS = require('./src/data/ligamx.json');
+// Apertura 2026 (ids 1xxx) + Clausura 2027 (ids 2xxx). Los ids no se repiten entre torneos.
+const LIGAMX_PARTIDOS = [
+  ...require('./src/data/ligamx.json'),
+  ...require('./src/data/ligamx_cl2027.json'),
+];
 const URL_APP = 'https://mundial2026-app-production.up.railway.app/';
 const AVISO_VENTANA_MS = 10 * 60 * 1000; // avisa si empezó hace menos de 10 min (cubre reinicios del server)
 function inicioPartidoMs(m){

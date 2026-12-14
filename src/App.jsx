@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef, createContext, useContext } f
 import { createPortal } from "react-dom";
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import ligamxData from './data/ligamx.json';
+import ligamxCl2027Data from './data/ligamx_cl2027.json';
 
 // ── Firebase ACTIVO ─────────────────────────────────────────────
 let fbSendMsg = null, fbSubscribeChat = null, fbSaveUser = null, fbGetAllUsers = null, fbGiftCoins = null, fbGiftCoinsByEmail = null, fbFindUserByEmail = null, fbSaveGroup = null, fbGetGroupByCode = null, fbDeleteUser = null;
@@ -1274,6 +1275,8 @@ const GRP_WIN=[
 // Para mover un partido, edita isoDate (real) y date (etiqueta) en ese archivo.
 // Semis (ids 1162-1165) y Final (1166/1167, Cruz Azul-Chivas): equipos y horarios oficiales.
 const LIGAMX_MATCHES = ligamxData;
+// Clausura 2027: src/data/ligamx_cl2027.json (ids 2001+). Horarios provisionales, por corroborar.
+const LIGAMX_CL2027_MATCHES = ligamxCl2027Data;
 // Campeón del torneo de Liga MX: tarjeta dorada en el inicio y 👑 en su escudo. Para el próximo torneo cambia o pon null.
 const LIGAMX_CAMPEON = {equipo:'Cruz Azul', torneo:'Apertura 2026', detalle:'Global 3-3 · Ganó 5-4 en penales ante Chivas'};
 
@@ -1370,6 +1373,18 @@ const TORNEOS = {
     tabla: LIGAMX_TABLA,
     grpWin: null,
   },
+  ligamxCl2027: {
+    id: 'ligamxCl2027',
+    temporada: 'Clausura 2027',
+    idMinPuntua: 0,          // todas las jornadas puntúan desde J1. Debe coincidir con REGLAS_LIGA en server.cjs
+    idsFinal: [],            // ids de la Final cuando se carguen. Debe coincidir con REGLAS_LIGA en server.cjs
+    nombre: 'Liga Mexicana',
+    formato: 'liga',
+    color: 'verde',
+    partidos: LIGAMX_CL2027_MATCHES,
+    tabla: LIGAMX_TABLA,
+    grpWin: null,
+  },
 };
 // ¿El torneo es de formato liga (Liga MX Apertura, Clausura, etc.)?
 const esTorneoLiga = id => TORNEOS[id]?.formato==='liga';
@@ -1379,6 +1394,7 @@ const campoPtsLiga = id => id==='ligamxAp2026' ? 'ptsLiga' : 'ptsLiga_'+id;
 const THEMES={
   mundial2026:{},
   ligamxAp2026:{'--gold':'#1EC66C','--gold2':'#12A356','--gold-rgb':'30,198,108','--gold-dim':'#18A85B','--gold-dim-rgb':'24,168,91','--gold-text-dim':'#128749','--glow':'0 0 24px rgba(30,198,108,.22)','--blob-a':'#0A7A44','--blob-b':'#1EC66C','--blob-c':'#064D2B'},
+  ligamxCl2027:{'--gold':'#1EC66C','--gold2':'#12A356','--gold-rgb':'30,198,108','--gold-dim':'#18A85B','--gold-dim-rgb':'24,168,91','--gold-text-dim':'#128749','--glow':'0 0 24px rgba(30,198,108,.22)','--blob-a':'#0A7A44','--blob-b':'#1EC66C','--blob-c':'#064D2B'},
 };
 // TORNEO_ACTIVO ahora es estado (torneoActivo) dentro de App — ver Fase C1
 
@@ -2721,6 +2737,10 @@ const MARQUEE_MSGS={
   ligamxAp2026:{
     es:'📢 ¡Apertura 2026 en marcha! Pronostica cada jornada y escala en la tabla.',
     en:'📢 Apertura 2026 is on! Predict every matchday and climb the table.',
+  },
+  ligamxCl2027:{
+    es:'📢 ¡Clausura 2027 en marcha! Pronostica cada jornada y escala en la tabla.',
+    en:'📢 Clausura 2027 is on! Predict every matchday and climb the table.',
   },
 };
 
