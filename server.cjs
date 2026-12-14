@@ -1363,6 +1363,20 @@ app.post('/api/admin/puntos', async (req,res)=>{
 // Body: { key, torneoId, scores:{ matchId:{gh,ga,status} } }
 // Guarda live/scores_<torneoId>. Genérico: sirve para Liga MX, Champions, etc.
 const TORNEOS_SCORES_OK = ['ligamxAp2026','ligamxCl2027'];  // añadir aquí nuevos torneos (p.ej. 'championsLeague')
+// Reglas de puntuación por torneo de liga (solo ids de partidos; los puntos son iguales en todos).
+// Clausura 2027: todas las jornadas puntúan desde J1; ids de liguilla se agregan cuando salga el calendario.
+const REGLAS_LIGA = {
+  ligamxAp2026: {
+    noPuntuan: [
+      1001,1002,1003,1004,1005,1006,1007,1008,1009, // J1 (prueba)
+      1010,1011,1012,1013,1014,1015,1016,1017,1018, // J2 (prueba)
+      1019,1020,1021,1022,1023,1024,1025,1026,1027, // J3 (prueba)
+    ],
+    avanza: {1158:5,1159:5,1160:5,1161:5, 1164:7,1165:7, 1167:10}, // id del partido de VUELTA de cada serie
+    finalExtra: [1166,1167],
+  },
+  ligamxCl2027: { noPuntuan: [], avanza: {}, finalExtra: [] },
+};
 app.post('/api/admin/scores-torneo', async (req,res)=>{
   if(!ADMIN_KEY || req.body.key !== ADMIN_KEY)
     return res.status(403).json({error:'Forbidden'});
@@ -1392,17 +1406,14 @@ app.post('/api/admin/puntos-liga', async (req,res)=>{
   // Campo de puntos por torneo: el Apertura 2026 conserva 'ptsLiga'; los demás usan 'ptsLiga_<torneoId>'
   const campo = torneoId==='ligamxAp2026' ? 'ptsLiga' : 'ptsLiga_'+torneoId;
 
-  // Ids de partidos de J1-J3 (jornadas de prueba, no puntúan)
-  const IDS_NO_PUNTUAN = new Set([
-    1001,1002,1003,1004,1005,1006,1007,1008,1009, // J1
-    1010,1011,1012,1013,1014,1015,1016,1017,1018, // J2
-    1019,1020,1021,1022,1023,1024,1025,1026,1027, // J3
-  ]);
+  // Reglas por torneo (ver REGLAS_LIGA). Torneo sin reglas → todo puntúa y sin liguilla.
+  const reglas = REGLAS_LIGA[torneoId] || { noPuntuan: [], avanza: {}, finalExtra: [] };
+  const IDS_NO_PUNTUAN = new Set(reglas.noPuntuan);
   // "¿Quién avanza?" — puntos fijos por id del partido de VUELTA de cada serie
-  const PTS_AVANZA = {1158:5,1159:5,1160:5,1161:5, 1164:7,1165:7, 1167:10};
+  const PTS_AVANZA = reglas.avanza;
   // Mercados extra de la Final (marcador exacto / ambos anotan / más-menos 2.5): puntos fijos.
   // Se califican con el marcador capturado en admin (90 minutos). Selecciones: exacto "2-1", btts "si"/"no", ou "mas"/"menos".
-  const FINAL_EXTRA_IDS = new Set([1166,1167]);
+  const FINAL_EXTRA_IDS = new Set(reglas.finalExtra);
   const PTS_FINAL_EXTRA = {exacto:15, btts:4, ou:4};
 
   try{
