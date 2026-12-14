@@ -5768,7 +5768,7 @@ function GruposScreen({user,userBets,credito,creditoLoading,onPagar,onRecheckAcc
       id:'user',
       name:user?.name||'Tú',
       ini:(user?.name||'U')[0].toUpperCase(),
-      col:'var(--gold)',
+      col:'#F0A500',   // hex fijo: se le concatena alfa ('30','60'); var(--gold) no admite eso
       // pts y locked vienen del servidor (member real); si no existe, de locks local
       pts: mine?.pts!=null ? mine.pts : 0,
       ptsLiga: mine?.ptsLiga!=null ? mine.ptsLiga : 0,
@@ -6365,8 +6365,8 @@ function GruposScreen({user,userBets,credito,creditoLoading,onPagar,onRecheckAcc
                     display:'flex',alignItems:'center',gap:10,
                     background:m.id==='user'?'rgba(var(--gold-rgb),.04)':'rgba(255,255,255,.015)'}}>
                     <span style={{fontSize:16}}>{rank===0?'🥇':rank===1?'🥈':rank===2?'🥉':'#'+(rank+1)}</span>
-                    <div style={{width:36,height:36,borderRadius:'50%',background:m.col+'22',
-                      border:`2px solid ${m.col}44`,display:'flex',alignItems:'center',
+                    <div style={{width:36,height:36,borderRadius:'50%',background:(m.col||'#4F8EF7')+'22',
+                      border:`2px solid ${m.col||'#4F8EF7'}44`,display:'flex',alignItems:'center',
                       justifyContent:'center',fontSize:14,fontWeight:700,color:'#fff',flexShrink:0}}>{m.ini}</div>
                     <div style={{flex:1}}>
                       <div style={{fontSize:13,fontWeight:700}}>
@@ -6424,8 +6424,8 @@ function GruposScreen({user,userBets,credito,creditoLoading,onPagar,onRecheckAcc
                         <div key={m.id} style={{display:'flex',alignItems:'center',gap:9,
                           padding:'7px 14px',borderBottom:'1px solid rgba(255,255,255,.03)',
                           background:isUser?'rgba(var(--gold-rgb),.025)':'transparent'}}>
-                          <div style={{width:26,height:26,borderRadius:'50%',background:m.col+'22',
-                            border:`1.5px solid ${m.col}44`,display:'flex',alignItems:'center',
+                          <div style={{width:26,height:26,borderRadius:'50%',background:(m.col||'#4F8EF7')+'22',
+                            border:`1.5px solid ${m.col||'#4F8EF7'}44`,display:'flex',alignItems:'center',
                             justifyContent:'center',fontSize:10,color:'#fff',fontWeight:700,flexShrink:0}}>{m.ini}</div>
                           <span style={{fontSize:11,color:'var(--dim)',minWidth:70,flexShrink:0}}>
                             {m.name}{isUser&&<span style={{color:'var(--gold)'}}> ·T</span>}
