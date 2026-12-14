@@ -5941,9 +5941,11 @@ function GruposScreen({user,userBets,credito,creditoLoading,onPagar,onRecheckAcc
                       {m.id==='user'&&<span style={{fontSize:8,background:'rgba(var(--gold-rgb),.15)',
                         color:'var(--gold)',padding:'1px 5px',borderRadius:8,fontWeight:700,flexShrink:0}}>TÚ</span>}
                     </div>
+                    {torneoId!=='ligamxAp2026'&&(
                     <div style={{fontSize:10,color:'var(--muted)',marginTop:1}}>
                       {m.locked?`🔒 Guardado ${new Date(m.lockedAt).toLocaleDateString('es',{day:'numeric',month:'short'})}`:'✏️ Sin guardar'}
                     </div>
+                    )}
                   </div>
                   {/* Puntos */}
                   <div style={{textAlign:'right',flexShrink:0}}>
@@ -6179,11 +6181,13 @@ function GruposScreen({user,userBets,credito,creditoLoading,onPagar,onRecheckAcc
                       {torneoId==='ligamxAp2026'&&LIGAMX_CAMPEON&&(m.pts||0)>0&&(m.pts||0)===(allM[0]?.pts||0)&&(
                         <span style={{position:'absolute',top:-13,left:'50%',transform:'translateX(-50%)',fontSize:15,lineHeight:1}}>👑</span>
                       )}
+                      {torneoId!=='ligamxAp2026'&&(
                       <div style={{position:'absolute',bottom:-2,right:-2,background:'var(--surf)',
                         borderRadius:'50%',width:14,height:14,display:'flex',alignItems:'center',
                         justifyContent:'center',fontSize:7,border:'1px solid var(--br)'}}>
                         {m.locked?'🔒':'✏️'}
                       </div>
+                      )}
                     </div>
                     {/* Info */}
                     <div style={{flex:1,minWidth:0}}>
@@ -6200,7 +6204,7 @@ function GruposScreen({user,userBets,credito,creditoLoading,onPagar,onRecheckAcc
                       </div>
                       <div style={{fontSize:10,color:'var(--muted)',display:'flex',gap:8}}>
                         {acc!=null&&<span style={{color:'var(--grn)'}}>✓ {m.correct}/{m.total} ({acc}%)</span>}
-                        <span>{m.locked?`🔒 ${new Date(m.lockedAt).toLocaleDateString('es',{day:'numeric',month:'short'})}`:'⚡ Sin guardar'}</span>
+                        {torneoId!=='ligamxAp2026'&&<span>{m.locked?`🔒 ${new Date(m.lockedAt).toLocaleDateString('es',{day:'numeric',month:'short'})}`:'⚡ Sin guardar'}</span>}
                       </div>
                     </div>
                     {/* Puntos */}
