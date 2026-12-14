@@ -6142,6 +6142,20 @@ function GruposScreen({user,userBets,credito,creditoLoading,onPagar,onRecheckAcc
                   <div style={{fontSize:12}}>Comparte el código <strong style={{color:'var(--gold)'}}>{selGroup.code}</strong></div>
                 </div>
               )}
+              {torneoId==='ligamxAp2026'&&LIGAMX_CAMPEON&&allM.length>0&&(allM[0].pts||0)>0&&(()=>{
+                const top=allM[0].pts||0, gan=allM.filter(x=>(x.pts||0)===top);
+                return(
+                  <div style={{margin:'12px 16px 8px',padding:'12px 14px',borderRadius:12,border:'2px solid #F0A500',
+                    background:'linear-gradient(135deg,rgba(240,165,0,.22),rgba(240,165,0,.05))',display:'flex',alignItems:'center',gap:12}}>
+                    <div style={{fontSize:34,lineHeight:1,flexShrink:0}}>🏆</div>
+                    <div style={{flex:1,minWidth:0}}>
+                      <div style={{fontFamily:'var(--ff)',fontSize:16,letterSpacing:1.5,color:'#F0A500',lineHeight:1}}>{gan.length>1?'CAMPEONES DEL GRUPO':'CAMPEÓN DEL GRUPO'}</div>
+                      <div style={{fontSize:15,fontWeight:800,color:'#fff',marginTop:4,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{gan.map(x=>x.name||'—').join(' · ')}</div>
+                      <div style={{fontSize:11,color:'var(--muted)',marginTop:2}}>{top} pts · Liga MX {LIGAMX_CAMPEON.torneo}</div>
+                    </div>
+                  </div>
+                );
+              })()}
               {allM.map((m,i)=>{
                 const topPts=allM[0]?.pts||1;
                 const pct=Math.round(((m.pts||0)/topPts)*100);
@@ -6162,6 +6176,9 @@ function GruposScreen({user,userBets,credito,creditoLoading,onPagar,onRecheckAcc
                       display:'flex',alignItems:'center',justifyContent:'center',
                       fontFamily:'var(--ff)',fontSize:14,color:'#fff',position:'relative'}}>
                       {m.ini}
+                      {torneoId==='ligamxAp2026'&&LIGAMX_CAMPEON&&(m.pts||0)>0&&(m.pts||0)===(allM[0]?.pts||0)&&(
+                        <span style={{position:'absolute',top:-13,left:'50%',transform:'translateX(-50%)',fontSize:15,lineHeight:1}}>👑</span>
+                      )}
                       <div style={{position:'absolute',bottom:-2,right:-2,background:'var(--surf)',
                         borderRadius:'50%',width:14,height:14,display:'flex',alignItems:'center',
                         justifyContent:'center',fontSize:7,border:'1px solid var(--br)'}}>
