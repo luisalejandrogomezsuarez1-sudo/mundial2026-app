@@ -8123,8 +8123,8 @@ function SelectorTorneos({onPick,onProfile,user}){
   const [sub,setSub]=useState(null);
   const subTiles={
     ligamx:[
-      {id:'ligamxAp2026', nombre:'APERTURA 2026', sub:'Finalizado', color:'#1EC66C', activo:true, img:'/tile-ap2026.png'},
-      {id:'ligamxCl2027', nombre:'CLAUSURA 2027', sub:'Próximamente', color:'#1EC66C', activo:false, img:'/tile-cl2027.png'},
+      {id:'ligamxAp2026', nombre:'APERTURA 2026', sub:'Finalizado', color:'#1EC66C', activo:true, img:'/tile-ap2026.png', ratio:'16/9'},
+      {id:'ligamxCl2027', nombre:'CLAUSURA 2027', sub:'Próximamente', color:'#1EC66C', activo:false, img:'/tile-cl2027.png', ratio:'16/9'},
     ],
   };
   const lista=sub?subTiles[sub]:tiles;
@@ -8141,12 +8141,12 @@ function SelectorTorneos({onPick,onProfile,user}){
       {lista.map(tl=>(
         <div key={tl.id}
           onClick={()=>{ if(!tl.activo) return; if(!user){ setAviso(true); return; } if(subTiles[tl.id]){ setSub(tl.id); return; } onPick(tl.id); }}
-          style={{position:'relative',flex:1,borderRadius:16,
-            cursor:tl.activo?'pointer':'not-allowed',opacity:tl.activo?1:0.55,
-            background:`linear-gradient(180deg, rgba(6,10,24,.15), rgba(6,10,24,.35)), url(${tl.img}) center/cover no-repeat`,
+          style={{position:'relative',...(tl.ratio?{flex:'none',aspectRatio:tl.ratio}:{flex:1}),borderRadius:16,
+            cursor:tl.activo?'pointer':'not-allowed',
+            background:`linear-gradient(180deg, rgba(6,10,24,${tl.activo?0.15:0.5}), rgba(6,10,24,${tl.activo?0.35:0.65})), url(${tl.img}) center/cover no-repeat`,
             border:'1px solid rgba(255,255,255,.25)',boxShadow:'0 0 0 1px rgba(0,0,0,.3)',
             overflow:'hidden'}}>
-          {!tl.activo&&<div style={{position:'absolute',top:12,right:14,fontSize:10,fontWeight:700,color:tl.color,letterSpacing:1}}>PRÓXIMAMENTE</div>}
+          {!tl.activo&&<div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'var(--ff)',fontSize:30,fontWeight:700,color:'#FFFFFF',letterSpacing:3,textShadow:'0 0 14px rgba(255,255,255,.85), 0 2px 8px rgba(0,0,0,.9)'}}>PRÓXIMAMENTE</div>}
         </div>
       ))}
       {aviso&&(
