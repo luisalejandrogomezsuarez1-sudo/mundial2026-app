@@ -1368,6 +1368,8 @@ const TORNEOS = {
     grpWin: null,
   },
 };
+// ¿El torneo es de formato liga (Liga MX Apertura, Clausura, etc.)?
+const esTorneoLiga = id => TORNEOS[id]?.formato==='liga';
 
 const THEMES={
   mundial2026:{},
@@ -5790,7 +5792,7 @@ function GruposScreen({user,userBets,credito,creditoLoading,onPagar,onRecheckAcc
       if(myName&&m.name&&m.name.toLowerCase().trim()===myName) return false;
       return true;
     });
-    const esLiga=torneoId==='ligamxAp2026';
+    const esLiga=esTorneoLiga(torneoId);
     return [...others,ue]
       .map(m=>({...m, pts: esLiga ? (m.ptsLiga||0) : (m.pts||0)}))
       .sort((a,b)=>(b.pts||0)-(a.pts||0));
@@ -5969,7 +5971,7 @@ function GruposScreen({user,userBets,credito,creditoLoading,onPagar,onRecheckAcc
                       {m.id==='user'&&<span style={{fontSize:8,background:'rgba(var(--gold-rgb),.15)',
                         color:'var(--gold)',padding:'1px 5px',borderRadius:8,fontWeight:700,flexShrink:0}}>TÚ</span>}
                     </div>
-                    {torneoId!=='ligamxAp2026'&&(
+                    {!esTorneoLiga(torneoId)&&(
                     <div style={{fontSize:10,color:'var(--muted)',marginTop:1}}>
                       {m.locked?`🔒 Guardado ${new Date(m.lockedAt).toLocaleDateString('es',{day:'numeric',month:'short'})}`:'✏️ Sin guardar'}
                     </div>
@@ -6086,7 +6088,7 @@ function GruposScreen({user,userBets,credito,creditoLoading,onPagar,onRecheckAcc
       ['Mejor Goleador 3°','5 pts × cuota'],
     ];
 
-    const esLiga=torneoId==='ligamxAp2026';
+    const esLiga=esTorneoLiga(torneoId);
     const visibleTabs=[
       ['ranking','🏆 Ranking'],
       ...(esLiga?[]:[['chat','💬 Chat']]),
@@ -6209,7 +6211,7 @@ function GruposScreen({user,userBets,credito,creditoLoading,onPagar,onRecheckAcc
                       {torneoId==='ligamxAp2026'&&LIGAMX_CAMPEON&&(m.pts||0)>0&&(m.pts||0)===(allM[0]?.pts||0)&&(
                         <span style={{position:'absolute',top:-13,left:'50%',transform:'translateX(-50%)',fontSize:15,lineHeight:1}}>👑</span>
                       )}
-                      {torneoId!=='ligamxAp2026'&&(
+                      {!esTorneoLiga(torneoId)&&(
                       <div style={{position:'absolute',bottom:-2,right:-2,background:'var(--surf)',
                         borderRadius:'50%',width:14,height:14,display:'flex',alignItems:'center',
                         justifyContent:'center',fontSize:7,border:'1px solid var(--br)'}}>
@@ -6232,7 +6234,7 @@ function GruposScreen({user,userBets,credito,creditoLoading,onPagar,onRecheckAcc
                       </div>
                       <div style={{fontSize:10,color:'var(--muted)',display:'flex',gap:8}}>
                         {acc!=null&&<span style={{color:'var(--grn)'}}>✓ {m.correct}/{m.total} ({acc}%)</span>}
-                        {torneoId!=='ligamxAp2026'&&<span>{m.locked?`🔒 ${new Date(m.lockedAt).toLocaleDateString('es',{day:'numeric',month:'short'})}`:'⚡ Sin guardar'}</span>}
+                        {!esTorneoLiga(torneoId)&&<span>{m.locked?`🔒 ${new Date(m.lockedAt).toLocaleDateString('es',{day:'numeric',month:'short'})}`:'⚡ Sin guardar'}</span>}
                       </div>
                     </div>
                     {/* Puntos */}
@@ -6246,7 +6248,7 @@ function GruposScreen({user,userBets,credito,creditoLoading,onPagar,onRecheckAcc
                 );
               })}
               {/* Points table — solo Mundial, oculto en Liga MX */}
-              {torneoId!=='ligamxAp2026' && (
+              {!esTorneoLiga(torneoId) && (
               <div style={{margin:'14px 16px',background:'var(--surf)',borderRadius:12,
                 padding:14,border:'1px solid var(--br)'}}>
                 <div style={{fontSize:11,fontWeight:700,color:'var(--muted)',marginBottom:9,letterSpacing:.5}}>
