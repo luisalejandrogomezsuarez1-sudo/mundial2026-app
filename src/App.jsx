@@ -8123,13 +8123,13 @@ function SelectorTorneos({onPick,onProfile,user}){
   const [sub,setSub]=useState(null);
   const subTiles={
     ligamx:[
-      {id:'ligamxAp2026', nombre:'APERTURA 2026', sub:'Finalizado', color:'#1EC66C', activo:true, img:'/tile-ap2026.png', ratio:'16/9'},
       {id:'ligamxCl2027', nombre:'CLAUSURA 2027', sub:'Próximamente', color:'#1EC66C', activo:false, img:'/tile-cl2027.png', ratio:'16/9'},
+      {id:'ligamxAp2026', nombre:'APERTURA 2026', sub:'Finalizado', color:'#1EC66C', activo:true, img:'/tile-ap2026.png', ratio:'16/9'},
     ],
   };
   const lista=sub?subTiles[sub]:tiles;
   return (
-    <div style={{height:'100dvh',background:'var(--bg)',display:'flex',flexDirection:'column',gap:12,padding:'12px 14px 18px'}}>
+    <div style={{height:'100dvh',background:sub==='ligamx'?"linear-gradient(180deg,rgba(9,9,26,.82) 0%,rgba(9,9,26,.66) 45%,rgba(6,20,12,.78) 100%), url('/fondo-ligamx.jpg') center top/cover no-repeat, var(--bg)":'var(--bg)',display:'flex',flexDirection:'column',gap:12,padding:'12px 14px 18px'}}>
       <div style={{position:'relative',textAlign:'center',flex:'none',padding:'4px 0 2px'}}>
         <div style={{fontFamily:'var(--ff)',fontSize:22,letterSpacing:1,color:'var(--txt)',lineHeight:1.15}}>PRONÓSTICOS <span style={{color:'#1EC66C'}}>FÚTBOL 2026</span></div>
         <div style={{fontSize:10,color:'var(--muted)',letterSpacing:3,marginTop:4}}>VIVE LA PASIÓN</div>
