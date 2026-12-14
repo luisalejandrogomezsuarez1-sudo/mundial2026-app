@@ -1549,6 +1549,7 @@ app.get('/api/live/:docId', async (req,res)=>{
         if(isFresh) freshAt[docId] = Date.now();
         return res.json(snap.data());
       }
+      res.set('Cache-Control','no-store'); return res.json({ _noDoc:true });   // el doc NO existe (distinto de un error de lectura, que sigue respondiendo {})
     }catch(e){ console.warn('live fallback read error:', e.message); }
   }
   return res.json({});                              // aún no hay datos

@@ -4257,7 +4257,7 @@ function AdminResultados({onClose}){
     setLigaAdmin({}); setLigaGuardado('{}'); setLigaCargado(false); setJornadaSel(1);
     fetch('/api/live/scores_'+ligaTorneoId)
       .then(r=>r.json())
-      .then(d=>{ if(vivo&&d?.scores){ setLigaAdmin(d.scores); setLigaGuardado(normLiga(d.scores)); setLigaCargado(true); } })
+      .then(d=>{ if(vivo&&d?.scores){ setLigaAdmin(d.scores); setLigaGuardado(normLiga(d.scores)); setLigaCargado(true); } else if(vivo&&d?._noDoc){ setLigaAdmin({}); setLigaGuardado(normLiga({})); setLigaCargado(true); } })
       .catch(()=>{});
     return()=>{ vivo=false; };
   },[ligaTorneoId]);

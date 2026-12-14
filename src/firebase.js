@@ -449,7 +449,7 @@ export function subscribeToLiveDoc(docId, callback) {
       if (!res.ok) return;                       // error transitorio: reintenta el próximo ciclo
       const data = await res.json();
       // Solo invocar al callback si hay datos (equivale al snap.exists() de onSnapshot)
-      if (!stopped && data && Object.keys(data).length) callback(data);
+      if (!stopped && data && !data._noDoc && Object.keys(data).length) callback(data);   // _noDoc = el doc aún no existe
     } catch (e) {
       console.warn(`live/${docId} poll error:`, e); // no romper; reintenta en el siguiente ciclo
     }
