@@ -4224,21 +4224,39 @@ function AdminResultados({onClose}){
   const [grupo,setGrupo]=useState('ligamx'); // mundial | ligamx
   // ── Captura Liga MX (torneo no-Mundial) ──
   const [ligaAdmin,setLigaAdmin]=useState({});     // { matchId:{gh,ga,status} }
+  // Foto normalizada de lo último cargado/guardado en el servidor, para detectar cambios sin guardar
+  const normLiga=o=>{
+    const okNum=v=>v!==''&&v!=null&&!isNaN(Number(v));
+    const r={};
+    Object.keys(o||{}).sort().forEach(id=>{
+      const s=(o&&o[id])||{};
+      const e={gh:okNum(s.gh)?Number(s.gh):'',ga:okNum(s.ga)?Number(s.ga):'',status:s.status||'proximo',avanza:s.avanza||''};
+      if(e.gh===''&&e.ga===''&&e.status==='proximo'&&e.avanza==='') return;   // partido vacío: no cuenta como cambio
+      r[id]=e;
+    });
+    return JSON.stringify(r);
+  };
+  const [ligaGuardado,setLigaGuardado]=useState('{}');
+  const ligaDirty=normLiga(ligaAdmin)!==ligaGuardado;
+  // true solo si la carga inicial trajo scores del servidor; si no, no se permite guardar (evita reemplazar todo con datos vacíos)
+  const [ligaCargado,setLigaCargado]=useState(false);
   const [jornadaSel,setJornadaSel]=useState(1);
   useEffect(()=>{
     fetch('/api/live/scores_ligamxAp2026')
       .then(r=>r.json())
-      .then(d=>{ if(d?.scores) setLigaAdmin(d.scores); })
+      .then(d=>{ if(d?.scores){ setLigaAdmin(d.scores); setLigaGuardado(normLiga(d.scores)); setLigaCargado(true); } })
       .catch(()=>{});
   },[]);
   const guardarLigaMX=async()=>{
+    if(!ligaCargado){ setMsg('❌ No se cargaron los marcadores de Liga MX desde el servidor. Cierra y vuelve a abrir el panel antes de guardar (si guardas así se borraría lo que ya está guardado).'); return false; }
     const okNum=v=>v!==''&&v!=null&&!isNaN(Number(v));
     const limpio={};
     Object.entries(ligaAdmin).forEach(([id,s])=>{
       limpio[id]={...s,gh:okNum(s?.gh)?Number(s.gh):'',ga:okNum(s?.ga)?Number(s.ga):''};
     });
     const d=await post('/api/admin/scores-torneo',{torneoId:'ligamxAp2026',scores:limpio});
-    if(d?.ok) setMsg(`✅ Liga MX guardada (${d.count} partidos)`);
+    if(d?.ok){ setLigaGuardado(normLiga(limpio)); setMsg(`✅ Liga MX guardada (${d.count} partidos)`); return true; }
+    return false;
   };
   const [busy,setBusy]=useState(false);
   const [msg,setMsg]=useState('');
@@ -4342,6 +4360,11 @@ function AdminResultados({onClose}){
     return()=>{ vivo=false; };
   },[adminKey]);
   const calcPuntosLiga=async()=>{
+    if(ligaDirty){
+      if(!window.confirm('Hay cambios sin guardar en Liga MX (marcadores, estado o "Pasa").\n\n¿Guardarlos antes de calcular los puntos?')) return;
+      const ok=await guardarLigaMX();
+      if(!ok) return;   // guardarLigaMX/post ya dejaron el motivo en msg; no se calculan puntos
+    }
     const d=await post('/api/admin/puntos-liga',{torneoId:'ligamxAp2026'});
     if(d?.ok){
       setRankingLiga(d.ranking||[]);
@@ -4705,6 +4728,11 @@ function AdminResultados({onClose}){
               style={btn(busy?'var(--surf2)':'linear-gradient(135deg,var(--gold),var(--gold2))')}>
               {busy?'Procesando…':'💾 Guardar Liga MX'}
             </button>
+            {ligaDirty&&(
+              <div style={{marginTop:6,fontSize:11,fontWeight:700,color:'#F0A500',textAlign:'center'}}>
+                ⚠️ Cambios sin guardar (marcadores, estado o "Pasa")
+              </div>
+            )}
             <div style={{margin:'14px 0 4px',borderTop:'1px solid var(--br)',paddingTop:14}}>
               <div style={{fontSize:11,color:'var(--muted)',marginBottom:8,letterSpacing:.5}}>
                 Tras guardar los marcadores (con estado FINALIZADO), pulsa para calcular los puntos del ranking.
