@@ -7212,7 +7212,7 @@ function ElimScreen({credito,creditoLoading,onPagar,currentUser,onRecheckAccess,
 const ODDS_1X2_DEFAULT=[2.2,3.2,3.0];
 function BetsScreenLiga({torneo,ligaBets,placeBetLiga}){
   const bets=(ligaBets&&ligaBets[torneo?.id])||{};
-  const partidos=LIGAMX_MATCHES;
+  const partidos=TORNEOS[torneo?.id]?.partidos||[];
   const jornadas=[...new Set(partidos.map(jornadaDe))].filter(j=>j>0).sort((a,b)=>a-b);
   const tsDe=m=>{const v=new Date((m.isoDate||'')+'T'+(m.time||'00:00')+':00').getTime();return isNaN(v)?0:v;};
   const ahora=Date.now();
@@ -7373,8 +7373,8 @@ function BetsScreen({torneo,bets,placeBet,credito,creditoLoading,onPagar,onReset
   const [confirmReset,setConfirmReset]=useState(false);
   const [showAddPackage,setShowAddPackage]=useState(false);
 
-  // Liga MX Apertura: pronósticos 1X2 por jornada (Fase 1)
-  if(torneo && torneo.id==='ligamxAp2026'){
+  // Liga MX (cualquier torneo de formato liga): pronósticos 1X2 por jornada
+  if(torneo && esTorneoLiga(torneo.id)){
     const esAdmin=credito?.isAdmin||currentUser?.isAdmin;
     // Mientras carga el crédito: spinner (evita flash de pronósticos + fuga), igual que el Mundial
     if(!credito && creditoLoading && !esAdmin) return(
