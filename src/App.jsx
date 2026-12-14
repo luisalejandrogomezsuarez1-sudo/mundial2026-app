@@ -8163,7 +8163,7 @@ function SelectorTorneos({onPick,onProfile,user}){
   const [sub,setSub]=useState(null);
   const subTiles={
     ligamx:[
-      {id:'ligamxCl2027', nombre:'CLAUSURA 2027', sub:'Próximamente', color:'#1EC66C', activo:false, img:'/tile-cl2027.png', ratio:'16/9'},
+      {id:'ligamxCl2027', nombre:'CLAUSURA 2027', sub:'En curso', color:'#1EC66C', activo:true, img:'/tile-cl2027.png', ratio:'16/9'},
       {id:'ligamxAp2026', nombre:'APERTURA 2026', sub:'Finalizado', color:'#1EC66C', activo:true, img:'/tile-ap2026.png', ratio:'16/9'},
     ],
   };
