@@ -845,6 +845,28 @@ const css = `
   --shadow:0 4px 24px rgba(0,0,0,.5);
   --glow:0 0 24px rgba(var(--gold-rgb),.22);
 }
+/* ── MODO CLARO: se activa con <html data-theme="light"> ── */
+html[data-theme="light"]{
+  --bg:#F4F6FB;--surf:#FFFFFF;--surf2:#EEF1F7;--surf3:#E4E8F1;
+  --txt:#0F172A;--muted:#55627A;--dim:#3F4B63;
+  --br:rgba(15,23,42,0.12);
+  --shadow:0 4px 16px rgba(15,23,42,.10);
+}
+html[data-theme="light"] .app{background:linear-gradient(175deg,#FFFFFF 0%,#F4F6FB 50%,#EEF1F7 100%);}
+html[data-theme="light"] .marquee-wrap{background:linear-gradient(90deg,rgba(200,16,46,.05),rgba(var(--gold-rgb),.12));}
+html[data-theme="light"] .marquee-text{color:var(--gold-text-dim);}
+html[data-theme="light"] .team-tile{background:rgba(255,255,255,.88)!important;border:1px solid rgba(15,23,42,.14)!important;box-shadow:0 1px 4px rgba(15,23,42,.06);}
+html[data-theme="light"] .app.theme-liga{
+  background:
+    linear-gradient(180deg,rgba(244,246,251,.90) 0%,rgba(244,246,251,.82) 45%,rgba(236,246,240,.90) 100%),
+    url('/fondo-ligamx.jpg') center top/cover no-repeat,
+    var(--bg);
+}
+html[data-theme="light"] .app.theme-liga .ncard,
+html[data-theme="light"] .app.theme-liga .glass{background:rgba(255,255,255,.80)!important;}
+html[data-theme="light"] .app.theme-liga .mc{background:rgba(255,255,255,.80);}
+html[data-theme="light"] .bnav,
+html[data-theme="light"] .app.theme-liga .bnav{background:rgba(255,255,255,.96);box-shadow:0 -4px 16px rgba(15,23,42,.08);}
 body{font-family:var(--fb);background:var(--bg);color:var(--txt);height:100%;overflow:hidden;}
 .app{max-width:430px;margin:0 auto;height:100dvh;overflow:hidden;display:flex;flex-direction:column;position:relative;isolation:isolate;
   background:
@@ -2176,7 +2198,7 @@ function MatchCard({m,onClick}){
 function TeamCrest({name,size=34,emojiSize=28}){
   const [failed,setFailed]=useState(false);
   const src=ESCUDOS[name];
-  if(src&&!failed) return <img src={src} alt={name} onError={()=>setFailed(true)} style={{width:size,height:size,borderRadius:8,objectFit:'cover'}}/>;
+  if(src&&!failed) return <img className="crest" src={src} alt={name} onError={()=>setFailed(true)} style={{width:size,height:size,borderRadius:8,objectFit:'cover'}}/>;
   return <span style={{fontSize:emojiSize}}>{FLAGS[name]||'🏴'}</span>;
 }
 
@@ -3130,7 +3152,7 @@ function HomeScreen({onMatch,onGoToCal,onEquipo,onMisResultados,torneo}){
               </div>
               <div style={{flex:1,minWidth:0}}>
                 <div style={{fontFamily:'var(--ff)',fontSize:20,letterSpacing:1.5,color:'#F0A500',lineHeight:1}}>🏆 ¡CAMPEÓN!</div>
-                <div style={{fontSize:15,fontWeight:800,color:'#fff',marginTop:4}}>{LIGAMX_CAMPEON.equipo} · {LIGAMX_CAMPEON.torneo}</div>
+                <div style={{fontSize:15,fontWeight:800,color:'var(--txt)',marginTop:4}}>{LIGAMX_CAMPEON.equipo} · {LIGAMX_CAMPEON.torneo}</div>
                 <div style={{fontSize:11,color:'var(--muted)',marginTop:3}}>{LIGAMX_CAMPEON.detalle}</div>
               </div>
             </div>
@@ -3147,7 +3169,7 @@ function HomeScreen({onMatch,onGoToCal,onEquipo,onMisResultados,torneo}){
           )}
           <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8}}>
             {Object.keys(ESCUDOS).sort((a,b)=>a.localeCompare(b,'es')).map(nombre=>(
-              <div key={nombre} onClick={()=>onEquipo&&onEquipo(nombre)}
+              <div key={nombre} className="team-tile" onClick={()=>onEquipo&&onEquipo(nombre)}
                 style={{cursor:'pointer',background:'rgba(255,255,255,.03)',
                   border:'1px solid rgba(255,255,255,.08)',
                   borderRadius:12,padding:'12px 6px',display:'flex',flexDirection:'column',alignItems:'center',gap:7}}>
@@ -8208,6 +8230,14 @@ function SelectorTorneos({onPick,onProfile,user}){
 export default function App(){
   const [screen,setScreen]=useState('splash');
   const [torneoActivo, setTorneoActivo] = useState('mundial2026');
+  // Modo claro/oscuro: se guarda en localStorage y pone data-theme en <html> (lo usa el css).
+  const [temaClaro,setTemaClaro]=useState(()=>{ try{return localStorage.getItem('pf_tema')==='claro';}catch{return false;} });
+  useEffect(()=>{
+    try{
+      document.documentElement.setAttribute('data-theme', temaClaro?'light':'dark');
+      localStorage.setItem('pf_tema', temaClaro?'claro':'oscuro');
+    }catch{}
+  },[temaClaro]);
   const [user,setUser]=useState(null);
   const [lang,setLang]=useState('es');
   const _tr=TRANSLATIONS[lang]||TRANSLATIONS.es;
@@ -8875,6 +8905,11 @@ export default function App(){
     <div>
       <style>{css}</style>
       <div className={'app'+(screen==='app'&&TORNEOS[torneoActivo]?.formato==='liga'?' theme-liga':'')} style={screen==='app'?(THEMES[torneoActivo]||{}):{}}>
+        {/* Botón modo claro/oscuro: visible en todas las pantallas */}
+        <button onClick={()=>setTemaClaro(v=>!v)} aria-label={temaClaro?'Modo oscuro':'Modo claro'} title={temaClaro?'Modo oscuro':'Modo claro'}
+          style={{position:'absolute',top:14,right:screen==='selector'?60:16,zIndex:150,width:34,height:34,borderRadius:'50%',border:'none',background:'none',color:'var(--txt)',fontSize:20,lineHeight:1,cursor:'pointer',boxShadow:'none',display:'flex',alignItems:'center',justifyContent:'center',padding:0}}>
+          {temaClaro?'🌙':'☀️'}
+        </button>
         {/* Abstract background shapes */}
         <svg className="bg-shapes" style={{position:'absolute',top:0,left:0,width:'100%',height:'100%',pointerEvents:'none',zIndex:-1}} viewBox="0 0 430 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
           {/* Canada red — organic blob top-left */}
