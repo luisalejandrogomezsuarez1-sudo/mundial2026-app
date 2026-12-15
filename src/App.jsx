@@ -8195,7 +8195,7 @@ function SelectorTorneos({onPick,onProfile,user}){
       <div style={{position:'relative',textAlign:'center',flex:'none',padding:'4px 0 2px'}}>
         <div style={{fontFamily:'var(--ff)',fontSize:22,letterSpacing:1,color:'var(--txt)',lineHeight:1.15}}>PRONÓSTICOS <span style={{color:'#1EC66C'}}>FÚTBOL 2026</span></div>
         <div style={{fontSize:10,color:'var(--muted)',letterSpacing:3,marginTop:4}}>VIVE LA PASIÓN</div>
-        {sub&&<div onClick={()=>setSub(null)} style={{position:'absolute',top:0,left:2,cursor:'pointer',padding:'2px 10px',fontSize:28,lineHeight:'28px',color:'var(--txt)'}}>‹</div>}
+        {sub&&<div onClick={()=>setSub(null)} style={{position:'absolute',top:0,left:40,cursor:'pointer',padding:'2px 10px',fontSize:28,lineHeight:'28px',color:'var(--txt)'}}>‹</div>}
         <div onClick={onProfile} style={{position:'absolute',top:0,right:2,cursor:'pointer',padding:6,borderRadius:'50%',animation:!user?'pulseWhite 1.6s ease-in-out infinite':'none'}}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--txt)" strokeWidth="1.6"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>
         </div>
@@ -8907,7 +8907,7 @@ export default function App(){
       <div className={'app'+(screen==='app'&&TORNEOS[torneoActivo]?.formato==='liga'?' theme-liga':'')} style={screen==='app'?(THEMES[torneoActivo]||{}):{}}>
         {/* Botón modo claro/oscuro: visible en todas las pantallas */}
         <button onClick={()=>setTemaClaro(v=>!v)} aria-label={temaClaro?'Modo oscuro':'Modo claro'} title={temaClaro?'Modo oscuro':'Modo claro'}
-          style={{position:'absolute',top:14,right:screen==='selector'?60:16,zIndex:150,width:34,height:34,borderRadius:'50%',border:'none',background:'none',color:'var(--txt)',fontSize:20,lineHeight:1,cursor:'pointer',boxShadow:'none',display:'flex',alignItems:'center',justifyContent:'center',padding:0}}>
+          style={{position:'absolute',top:14,left:14,zIndex:150,width:34,height:34,borderRadius:'50%',border:'none',background:'none',color:'var(--txt)',fontSize:20,lineHeight:1,cursor:'pointer',boxShadow:'none',display:'flex',alignItems:'center',justifyContent:'center',padding:0}}>
           {temaClaro?'🌙':'☀️'}
         </button>
         {/* Abstract background shapes */}
