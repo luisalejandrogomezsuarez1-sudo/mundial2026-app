@@ -8245,6 +8245,14 @@ export default function App(){
   _fn._lang=lang;
   const t=new Proxy(_fn,{get(_,p){return p in _tr?_tr[p]:_fn[p];}});
   const [tab,setTab]=useState('home');
+  // Botón de tema: se oculta al bajar en cualquier pantalla con scroll (.scr) y reaparece arriba.
+  const [ocultarTema,setOcultarTema]=useState(false);
+  useEffect(()=>{
+    const h=e=>{ const el=e.target; if(el&&el.classList&&el.classList.contains('scr')) setOcultarTema(el.scrollTop>30); };
+    document.addEventListener('scroll',h,true);
+    return()=>document.removeEventListener('scroll',h,true);
+  },[]);
+  useEffect(()=>{ setOcultarTema(false); },[screen,tab]);
   const [match,setMatch]=useState(null);
   const [equipoDetalle,setEquipoDetalle]=useState(null);
   const [misResultados,setMisResultados]=useState(false);
@@ -8907,7 +8915,7 @@ export default function App(){
       <div className={'app'+(screen==='app'&&TORNEOS[torneoActivo]?.formato==='liga'?' theme-liga':'')} style={screen==='app'?(THEMES[torneoActivo]||{}):{}}>
         {/* Botón modo claro/oscuro: visible en todas las pantallas */}
         <button onClick={()=>setTemaClaro(v=>!v)} aria-label={temaClaro?'Modo oscuro':'Modo claro'} title={temaClaro?'Modo oscuro':'Modo claro'}
-          style={{position:'absolute',top:14,left:14,zIndex:150,width:34,height:34,borderRadius:'50%',border:'none',background:'none',color:'var(--txt)',fontSize:20,lineHeight:1,cursor:'pointer',boxShadow:'none',display:'flex',alignItems:'center',justifyContent:'center',padding:0}}>
+          style={{position:'absolute',top:14,left:14,zIndex:150,opacity:ocultarTema?0:1,pointerEvents:ocultarTema?'none':'auto',transition:'opacity .2s',width:34,height:34,borderRadius:'50%',border:'none',background:'none',color:'var(--txt)',fontSize:20,lineHeight:1,cursor:'pointer',boxShadow:'none',display:'flex',alignItems:'center',justifyContent:'center',padding:0}}>
           {temaClaro?'🌙':'☀️'}
         </button>
         {/* Abstract background shapes */}
